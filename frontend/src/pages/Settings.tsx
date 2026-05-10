@@ -60,7 +60,8 @@ export default function Settings() {
     </div>
   )
 
-  const plan = user?.plan ?? localStorage.getItem('plan') ?? 'trial'
+  const rawPlan = user?.plan ?? localStorage.getItem('plan') ?? 'trial'
+  const plan = rawPlan === 'starter' ? 'builder' : rawPlan
   const planConf = PLAN_CONFIG[plan] ?? PLAN_CONFIG.trial
   const PlanIcon = planConf.icon
   const isBuilderPlan = plan === 'builder'
