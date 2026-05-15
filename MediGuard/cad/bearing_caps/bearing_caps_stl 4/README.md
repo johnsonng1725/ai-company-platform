@@ -1,0 +1,68 @@
+# Bearing caps: a two-piece pin through the bearing and the L hinge
+
+Two printed caps join through the middle of an 8 × 24 × 8 mm bearing (628ZZ) and the L hinge's 8 mm hole. They take the place of a rod or bolt.
+
+![](previews/2_section.png)
+![](previews/1_iso_on_l_hinge.png)
+
+## How it works
+
+- **Cap B (yellow):**
+  - Its head is 14 mm across and sits on the inside of the L hinge.
+  - One solid 7.95 mm pin goes through the L hinge hole and the **whole** bearing, and sticks out 3 mm past the bearing's free face.
+- **Cap A (orange):** a hollow cap, like a hat, that presses over that 3 mm of pin. **No screw:** it stays on by friction.
+  - Its brim is 25 mm across and **covers the whole bearing face** (24 mm).
+  - Only the 11.5 mm ring in the middle touches the bearing, on the inner ring.
+  - The rest of the brim stands 0.8 mm off the bearing, so it turns with the pin without rubbing the outer ring.
+  - The back of the cap slopes in at 45° to the closed end.
+- **What it holds together:** pressed home, the cap holds this stack together:
+
+  **yellow head | L hinge leg | L hinge boss | bearing inner ring | cap rim**
+
+  - The pin end stops 0.4 mm short of the inside of the cap, so the rim seats on the inner ring and not on the pin end.
+- **Inner ring only:** the cap rim and the L hinge's boss are both 11.5 mm across, smaller than the inner ring (12 mm). So nothing rubs the outer ring or the shields.
+- **Fit:** the cap's hole is modelled 0.1 mm bigger than the pin (8.05 mm). Printed holes come out about 0.15 mm small, so it ends up a light press fit.
+  - If it's loose, add a drop of CA glue, or lower `CUP_ID` to 8.0.
+  - If it's too tight, sand the pin end.
+- **What turns:** the L hinge, both caps and the inner ring turn as one part. The outer ring goes in your stand.
+
+**The L hinge has changed:** it now has a 1 mm raised boss, 11.5 mm across, round the 8 mm hole on its outer face. Without it, the L hinge's flat face would rub the bearing's outer ring. Reprint it from `cad/l_hinge` (4.0 g, 14 min).
+
+## Parts (`parts/`, already in print orientation, no supports)
+
+| File | Print | With your OrcaSlicer profile |
+|---|---|---|
+| `01_cap_A_hat.stl` | Closed end on the bed, opening upward. The 45° slope holds the brim up, so no supports. | 1.3 g · 4 min |
+| `02_cap_B_pin_through-L-and-bearing.stl` | Head on the bed, pin up (prints round) | 1.0 g · 8 min |
+
+For the pin, 4 walls or 100 % infill makes it stronger, at almost no extra filament.
+
+## Hardware
+
+- 1 × bearing, 628ZZ (8 × 24 × 8 mm). No screws.
+
+## Assembly
+
+1. **Test the fit.** Push the pin into the bearing. It should slide in with light thumb pressure. If not, sand it (it's printed at 7.95 mm for an 8 mm bore).
+2. **Yellow:** push it through the L hinge from the inside of the L, then all the way through the bearing (with the bearing already in your stand). Its end sticks out 3 mm.
+3. **Orange:** press the cap over the pin end until its centre ring sits on the bearing's inner ring. A vice or a firm squeeze helps. The brim should then cover the bearing with a small even gap, and the L hinge should turn freely with the inner ring.
+   - If the bearing sits flush in your stand, the brim also runs 0.8 mm off the stand's face. Check that nothing on the stand sticks out within 12.5 mm of the axis.
+
+## Regenerating
+
+```
+SEG=48 venv/bin/python scripts/check.py      # overlaps, stack contacts, cap gap and fit
+SEG=96 venv/bin/python scripts/export.py .   # parts/, assembly STL, previews/
+```
+
+The settings you're most likely to change are at the top of `scripts/build.py`:
+
+- `PIN_D`: pin diameter.
+- `PIN_OUT`: how far the pin sticks out past the bearing.
+- `CUP_OD`, `CUP_ID`: size of the centre ring, and how tightly the cap presses onto the pin.
+- `COVER_D`, `STANDOFF`: brim diameter, and its gap from the bearing.
+- `CUP_GAP`: gap between the pin end and the inside of the cap.
+- `HEAD_B_D`: cap B's head size.
+- `BRG_W`: bearing width.
+
+The script reads the L hinge's hole position, thickness and boss from `cad/l_hinge/scripts/build.py`, so the caps follow it if the L hinge changes.

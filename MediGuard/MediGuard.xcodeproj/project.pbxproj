@@ -1,0 +1,401 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		97A4AD0A2E1D497BB936B8DD /* UserProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0A1202724DE46BAB60B1581 /* UserProfile.swift */; };
+		C9BB4F1DDBE14B0BB2939325 /* AuthViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAD6BF3B271A4E62BA1F4211 /* AuthViewModel.swift */; };
+		6DC8CA5F42504E9EA6CE607E /* AuthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DCD0CDB984C4B58857BD582 /* AuthView.swift */; };
+
+		AA0000010000000000000001 /* MediGuardApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0001010000000000000001 /* MediGuardApp.swift */; };
+		AA0000010000000000000002 /* RootTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0001010000000000000002 /* RootTabView.swift */; };
+		AA0000010000000000000003 /* BLEManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0001010000000000000003 /* BLEManager.swift */; };
+		AA0000010000000000000004 /* MedicationEvent.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0001010000000000000004 /* MedicationEvent.swift */; };
+		AA0000010000000000000005 /* DashboardViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0001010000000000000005 /* DashboardViewModel.swift */; };
+		AA0000010000000000000006 /* ScheduleViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0001010000000000000006 /* ScheduleViewModel.swift */; };
+		AA0000010000000000000007 /* ReportsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0001010000000000000007 /* ReportsViewModel.swift */; };
+		AA0000010000000000000008 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0001010000000000000008 /* DashboardView.swift */; };
+		AA0000010000000000000009 /* StatCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0001010000000000000009 /* StatCardView.swift */; };
+		AA0000010000000000000010 /* DoseRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0001010000000000000010 /* DoseRowView.swift */; };
+		AA0000010000000000000011 /* AdherenceChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0001010000000000000011 /* AdherenceChartView.swift */; };
+		AA0000010000000000000012 /* CameraStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0001010000000000000012 /* CameraStatusView.swift */; };
+		AA0000010000000000000013 /* ScheduleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0001010000000000000013 /* ScheduleView.swift */; };
+		AA0000010000000000000014 /* ReportsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0001010000000000000014 /* ReportsView.swift */; };
+		AA0000010000000000000015 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0001010000000000000015 /* SettingsView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		E0A1202724DE46BAB60B1581 /* UserProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserProfile.swift; sourceTree = "<group>"; };
+		CAD6BF3B271A4E62BA1F4211 /* AuthViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthViewModel.swift; sourceTree = "<group>"; };
+		2DCD0CDB984C4B58857BD582 /* AuthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthView.swift; sourceTree = "<group>"; };
+
+		AA0001010000000000000001 /* MediGuardApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediGuardApp.swift; sourceTree = "<group>"; };
+		AA0001010000000000000002 /* RootTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootTabView.swift; sourceTree = "<group>"; };
+		AA0001010000000000000003 /* BLEManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BLEManager.swift; sourceTree = "<group>"; };
+		AA0001010000000000000004 /* MedicationEvent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MedicationEvent.swift; sourceTree = "<group>"; };
+		AA0001010000000000000005 /* DashboardViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardViewModel.swift; sourceTree = "<group>"; };
+		AA0001010000000000000006 /* ScheduleViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleViewModel.swift; sourceTree = "<group>"; };
+		AA0001010000000000000007 /* ReportsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportsViewModel.swift; sourceTree = "<group>"; };
+		AA0001010000000000000008 /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
+		AA0001010000000000000009 /* StatCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatCardView.swift; sourceTree = "<group>"; };
+		AA0001010000000000000010 /* DoseRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoseRowView.swift; sourceTree = "<group>"; };
+		AA0001010000000000000011 /* AdherenceChartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdherenceChartView.swift; sourceTree = "<group>"; };
+		AA0001010000000000000012 /* CameraStatusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraStatusView.swift; sourceTree = "<group>"; };
+		AA0001010000000000000013 /* ScheduleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleView.swift; sourceTree = "<group>"; };
+		AA0001010000000000000014 /* ReportsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportsView.swift; sourceTree = "<group>"; };
+		AA0001010000000000000015 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		AA0001010000000000000016 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		AA0001020000000000000001 /* MediGuard.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MediGuard.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		AA0002010000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		AA0003010000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				AA0003010000000000000002 /* MediGuard */,
+				AA0003010000000000000010 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		AA0003010000000000000002 /* MediGuard */ = {
+			isa = PBXGroup;
+			children = (
+				AA0003010000000000000003 /* App */,
+				AA0003010000000000000004 /* BLE */,
+				AA0003010000000000000005 /* Models */,
+				AA0003010000000000000006 /* ViewModels */,
+				AA0003010000000000000007 /* Views */,
+			);
+			path = MediGuard;
+			sourceTree = "<group>";
+		};
+		AA0003010000000000000003 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				AA0001010000000000000001 /* MediGuardApp.swift */,
+				AA0001010000000000000002 /* RootTabView.swift */,
+				AA0001010000000000000016 /* Info.plist */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		AA0003010000000000000004 /* BLE */ = {
+			isa = PBXGroup;
+			children = (
+				AA0001010000000000000003 /* BLEManager.swift */,
+			);
+			path = BLE;
+			sourceTree = "<group>";
+		};
+		AA0003010000000000000005 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				AA0001010000000000000004 /* MedicationEvent.swift */,
+			
+				E0A1202724DE46BAB60B1581 /* UserProfile.swift */,);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		AA0003010000000000000006 /* ViewModels */ = {
+			isa = PBXGroup;
+			children = (
+				AA0001010000000000000005 /* DashboardViewModel.swift */,
+				AA0001010000000000000006 /* ScheduleViewModel.swift */,
+				AA0001010000000000000007 /* ReportsViewModel.swift */,
+			
+				CAD6BF3B271A4E62BA1F4211 /* AuthViewModel.swift */,);
+			path = ViewModels;
+			sourceTree = "<group>";
+		};
+		AA0003010000000000000007 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				AA0003010000000000000008 /* Dashboard */,
+				AA0003010000000000000009 /* Schedule */,
+				AA0003010000000000000011 /* Reports */,
+				AA0003010000000000000012 /* Settings */,
+			
+				91CB80BA27C54C7593912AA2 /* Auth */,);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		AA0003010000000000000008 /* Dashboard */ = {
+			isa = PBXGroup;
+			children = (
+				AA0001010000000000000008 /* DashboardView.swift */,
+				AA0001010000000000000009 /* StatCardView.swift */,
+				AA0001010000000000000010 /* DoseRowView.swift */,
+				AA0001010000000000000011 /* AdherenceChartView.swift */,
+				AA0001010000000000000012 /* CameraStatusView.swift */,
+			);
+			path = Dashboard;
+			sourceTree = "<group>";
+		};
+		AA0003010000000000000009 /* Schedule */ = {
+			isa = PBXGroup;
+			children = (
+				AA0001010000000000000013 /* ScheduleView.swift */,
+			);
+			path = Schedule;
+			sourceTree = "<group>";
+		};
+		AA0003010000000000000010 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				AA0001020000000000000001 /* MediGuard.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		AA0003010000000000000011 /* Reports */ = {
+			isa = PBXGroup;
+			children = (
+				AA0001010000000000000014 /* ReportsView.swift */,
+			);
+			path = Reports;
+			sourceTree = "<group>";
+		};
+		AA0003010000000000000012 /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				AA0001010000000000000015 /* SettingsView.swift */,
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
+		91CB80BA27C54C7593912AA2 /* Auth */ = {
+			isa = PBXGroup;
+			children = (
+				2DCD0CDB984C4B58857BD582 /* AuthView.swift */,
+			);
+			path = Auth;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		AA0004010000000000000001 /* MediGuard */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AA0009010000000000000003 /* Build configuration list for PBXNativeTarget "MediGuard" */;
+			buildPhases = (
+				AA0005010000000000000001 /* Sources */,
+				AA0002010000000000000001 /* Frameworks */,
+				AA0006010000000000000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MediGuard;
+			productName = MediGuard;
+			productReference = AA0001020000000000000001 /* MediGuard.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		AA0007010000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					AA0004010000000000000001 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = AA0009010000000000000001 /* Build configuration list for PBXProject "MediGuard" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = AA0003010000000000000001;
+			productRefGroup = AA0003010000000000000010 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				AA0004010000000000000001 /* MediGuard */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		AA0006010000000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		AA0005010000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA0000010000000000000001 /* MediGuardApp.swift in Sources */,
+				AA0000010000000000000002 /* RootTabView.swift in Sources */,
+				AA0000010000000000000003 /* BLEManager.swift in Sources */,
+				AA0000010000000000000004 /* MedicationEvent.swift in Sources */,
+				AA0000010000000000000005 /* DashboardViewModel.swift in Sources */,
+				AA0000010000000000000006 /* ScheduleViewModel.swift in Sources */,
+				AA0000010000000000000007 /* ReportsViewModel.swift in Sources */,
+				AA0000010000000000000008 /* DashboardView.swift in Sources */,
+				AA0000010000000000000009 /* StatCardView.swift in Sources */,
+				AA0000010000000000000010 /* DoseRowView.swift in Sources */,
+				AA0000010000000000000011 /* AdherenceChartView.swift in Sources */,
+				AA0000010000000000000012 /* CameraStatusView.swift in Sources */,
+				AA0000010000000000000013 /* ScheduleView.swift in Sources */,
+				AA0000010000000000000014 /* ReportsView.swift in Sources */,
+				AA0000010000000000000015 /* SettingsView.swift in Sources */,
+			
+				97A4AD0A2E1D497BB936B8DD /* UserProfile.swift in Sources */,
+				C9BB4F1DDBE14B0BB2939325 /* AuthViewModel.swift in Sources */,
+				6DC8CA5F42504E9EA6CE607E /* AuthView.swift in Sources */,);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		AA0008010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		AA0008010000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		AA0008010000000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "";
+				DEVELOPMENT_TEAM = U7M9P2PS4K;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = MediGuard/App/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.MediGuard;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		AA0008010000000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "";
+				DEVELOPMENT_TEAM = U7M9P2PS4K;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = MediGuard/App/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.MediGuard;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		AA0009010000000000000001 /* Build configuration list for PBXProject "MediGuard" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA0008010000000000000001 /* Debug */,
+				AA0008010000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AA0009010000000000000003 /* Build configuration list for PBXNativeTarget "MediGuard" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA0008010000000000000003 /* Debug */,
+				AA0008010000000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = AA0007010000000000000001 /* Project object */;
+}
