@@ -10,11 +10,14 @@ from backend import models
 # None means unlimited
 
 PLAN_LIMITS = {
-    # trial = full Pro features for 7 days, then must upgrade
-    "trial":   {"max_employees": 10,   "monthly_tasks": 300},
+    # trial = Free plan (permanent, 2 employees, 30 tasks/month)
+    "trial":   {"max_employees": 2,    "monthly_tasks": 30},
+    # starter = BYOK — bring your own API key, unlimited everything, RM49/mo
     "starter": {"max_employees": None, "monthly_tasks": None},
-    "pro":     {"max_employees": 10,   "monthly_tasks": 300},
-    "max":     {"max_employees": None, "monthly_tasks": 1000},
+    # pro = RM99/month, platform key, 5 employees, 200 tasks
+    "pro":     {"max_employees": 5,    "monthly_tasks": 200},
+    # max = Scale plan, RM299/month, platform key, unlimited
+    "max":     {"max_employees": None, "monthly_tasks": None},
 }
 
 

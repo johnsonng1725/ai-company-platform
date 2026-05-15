@@ -5,10 +5,10 @@ import { companies as companiesApi, auth as authApi } from '../lib/api'
 import type { Company, User } from '../lib/api'
 
 const PLAN_CONFIG: Record<string, { label: string; sub: string; icon: any; iconColor: string; bg: string; border: string }> = {
-  trial:   { label: 'Free Trial', sub: 'Pro features · 7 days',  icon: Zap,   iconColor: 'text-accent-light', bg: 'rgba(13,148,136,0.12)',  border: 'rgba(13,148,136,0.3)'  },
-  builder: { label: 'Builder',    sub: 'RM59 / month',            icon: Key,   iconColor: 'text-blue-400',     bg: 'rgba(59,130,246,0.12)',  border: 'rgba(59,130,246,0.25)' },
-  pro:     { label: 'Pro',        sub: 'RM129 / month',           icon: Zap,   iconColor: 'text-accent-light', bg: 'rgba(13,148,136,0.12)',  border: 'rgba(13,148,136,0.3)'  },
-  max:     { label: 'Max',        sub: 'RM399 / month',           icon: Crown, iconColor: 'text-amber-400',    bg: 'rgba(245,158,11,0.12)',  border: 'rgba(245,158,11,0.25)' },
+  trial:   { label: 'Free',  sub: '2 employees · 30 tasks',  icon: Zap,   iconColor: 'text-slate-400',    bg: 'rgba(255,255,255,0.06)',  border: 'rgba(255,255,255,0.12)' },
+  builder: { label: 'BYOK',  sub: 'RM49 / month',            icon: Key,   iconColor: 'text-blue-400',     bg: 'rgba(59,130,246,0.12)',   border: 'rgba(59,130,246,0.25)'  },
+  pro:     { label: 'Pro',   sub: 'RM99 / month',            icon: Zap,   iconColor: 'text-accent-light', bg: 'rgba(13,148,136,0.12)',   border: 'rgba(13,148,136,0.3)'   },
+  max:     { label: 'Scale', sub: 'RM299 / month',           icon: Crown, iconColor: 'text-amber-400',    bg: 'rgba(245,158,11,0.12)',   border: 'rgba(245,158,11,0.25)'  },
 }
 
 export default function Settings() {
