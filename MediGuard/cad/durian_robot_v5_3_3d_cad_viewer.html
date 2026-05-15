@@ -1,0 +1,1956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Autonomous Durian Orchard Collection Robot (v5.3) — 3D CAD Viewer & Kinematic Simulator</title>
+
+  <!-- Tailwind CSS for responsive CAD HUD styling -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <!-- JSZip: the published page can only hand out .zip, not .stl/.obj -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Import map for Three.js ES Modules via jsDelivr CDN -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #e6e9ef;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Custom sleek range slider for CAD joint controls */
+    input[type="range"].cad-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+      outline: none;
+      transition: background 0.15s;
+    }
+
+    input[type="range"].cad-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #1e293b;
+      border: 2px solid #e8b923;
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+      transition: transform 0.12s;
+    }
+
+    input[type="range"].cad-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    input[type="range"].cad-slider::-moz-range-thumb {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #1e293b;
+      border: 2px solid #e8b923;
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+
+    /* Custom thin scrollbar for HUD panel */
+    .cad-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .cad-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .cad-scroll::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.35);
+      border-radius: 9999px;
+    }
+
+    /* Dimension label overlay styling */
+    .dim-label {
+      position: fixed;
+      pointer-events: none;
+      z-index: 5;
+      transform: translate(-50%, -50%);
+      background: rgba(15, 23, 42, 0.85);
+      color: #f8fafc;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid rgba(232, 185, 35, 0.7);
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+    }
+  </style>
+</head>
+<body class="text-slate-800">
+  <!-- 3D Viewport Container -->
+  <div id="canvas-container"></div>
+
+  <!-- 3D Projected Dimension Labels Container -->
+  <div id="dimension-labels-container" class="hidden"></div>
+
+  <!-- Top-Left Title & Engineering Badge -->
+  <div class="fixed top-3 left-3 z-20 pointer-events-none max-w-[calc(100vw-6rem)] sm:max-w-md">
+    <div class="pointer-events-auto bg-white/85 backdrop-blur-md border border-slate-300/80 rounded-xl px-3.5 py-2.5 shadow-lg">
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400 ring-2 ring-amber-500/30"></span>
+        <h1 class="text-xs sm:text-sm font-bold tracking-tight text-slate-900">
+          Durian Orchard Collection Robot <span class="text-amber-600">v5.3</span>
+        </h1>
+      </div>
+      <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">
+        Tracked Skid-Steer &middot; 1:1 Meter CAD Scale &middot; One-Piece Loader &middot; 2-Layer Separation
+      </p>
+    </div>
+  </div>
+
+  <!-- Bottom-Left Live Kinematic Telemetry Box -->
+  <div class="fixed bottom-3 left-3 z-20 pointer-events-none hidden sm:block">
+    <div class="pointer-events-auto bg-slate-900/88 backdrop-blur-md text-slate-100 border border-slate-700/80 rounded-xl p-3 shadow-xl w-64">
+      <div class="flex items-center justify-between border-b border-slate-700/80 pb-1.5 mb-2">
+        <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Kinematic Telemetry</span>
+        <span id="telemetry-pose" class="text-[10px] font-mono-tech font-semibold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">
+          1.2m Catch Net
+        </span>
+      </div>
+      <div class="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
+        <div>
+          <div class="text-[10px] text-slate-400">Arm Angle (&theta;&#8321;)</div>
+          <div id="tel-theta1" class="font-mono-tech font-semibold text-amber-300">+34.0&deg;</div>
+        </div>
+        <div>
+          <div class="text-[10px] text-slate-400">Jaw Height (Z)</div>
+          <div id="tel-jaw-z" class="font-mono-tech font-semibold text-emerald-300">1.20 m</div>
+        </div>
+        <div>
+          <div class="text-[10px] text-slate-400">Arm Cyl. Ext (s&#8321;)</div>
+          <div id="tel-cyl-s1" class="font-mono-tech font-semibold text-sky-300">612 mm</div>
+        </div>
+        <div>
+          <div class="text-[10px] text-slate-400">Gripper Pitch (&theta;&#8322;)</div>
+          <div id="tel-theta2" class="font-mono-tech font-semibold text-purple-300">0.0&deg;</div>
+        </div>
+      </div>
+      <div class="mt-2 pt-1.5 border-t border-slate-700/80 flex items-center justify-between text-[10px] text-slate-400">
+        <span>Left/Right Sync: <strong class="text-emerald-400">1 Cyl/Side</strong></span>
+        <span id="tel-hopper" class="font-mono-tech text-slate-300">Hopper: 0&deg;</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom-Center Camera View Presets Bar -->
+  <div class="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 hidden md:flex items-center gap-1 bg-white/85 backdrop-blur-md border border-slate-300/80 rounded-xl p-1.5 shadow-lg">
+    <button data-cam="iso" class="cam-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-800 text-white hover:bg-slate-700 transition">Iso</button>
+    <button data-cam="side" class="cam-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-700 hover:bg-slate-200/80 transition">Side</button>
+    <button data-cam="front" class="cam-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-700 hover:bg-slate-200/80 transition">Front</button>
+    <button data-cam="top" class="cam-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-700 hover:bg-slate-200/80 transition">Top</button>
+    <button data-cam="rear" class="cam-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-700 hover:bg-slate-200/80 transition">Rear</button>
+    <div class="w-px h-4 bg-slate-300 mx-0.5"></div>
+    <button data-cam="reset" class="cam-btn px-2.5 py-1 text-xs font-medium rounded-lg text-amber-700 hover:bg-amber-100 transition">Reset</button>
+  </div>
+
+  <!-- Top-Right Collapsible Controls Toggle Button -->
+  <button id="hud-toggle-btn" class="fixed top-3 right-3 z-30 bg-slate-900/90 hover:bg-slate-800 text-white text-xs font-semibold px-3 py-2 rounded-xl shadow-lg border border-slate-700 flex items-center gap-1.5 transition">
+    <svg id="hud-toggle-icon" class="w-4 h-4 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+    </svg>
+    <span id="hud-toggle-text">Hide CAD Panel</span>
+  </button>
+
+  <!-- Right Floating Collapsible CAD Control Panel -->
+  <aside id="cad-hud-panel" class="fixed top-14 right-3 bottom-3 z-20 w-80 max-w-[calc(100vw-1.5rem)] bg-white/90 backdrop-blur-md border border-slate-300/90 rounded-2xl shadow-2xl flex flex-col overflow-hidden transition-all duration-200">
+    <div class="overflow-y-auto cad-scroll p-3.5 space-y-4 flex-1">
+
+      <!-- Pose Presets -->
+      <section>
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Kinematic Pose Presets</h2>
+          <span class="text-[10px] text-slate-400">Smooth IK</span>
+        </div>
+        <div class="grid grid-cols-1 gap-1.5">
+          <button data-pose="catchNet" class="pose-btn text-left px-3 py-2 rounded-xl text-xs font-semibold border transition flex items-center justify-between bg-amber-50 border-amber-400 text-slate-900">
+            <span>1. 1.2m Catch Net Retrieval</span>
+            <span class="text-[10px] font-mono-tech text-amber-700">Z=1.20m</span>
+          </button>
+          <button data-pose="groundPickup" class="pose-btn text-left px-3 py-2 rounded-xl text-xs font-medium border border-slate-200 bg-white/80 hover:bg-slate-100 text-slate-700 transition flex items-center justify-between">
+            <span>2. Ground Pickup (0m)</span>
+            <span class="text-[10px] font-mono-tech text-slate-400">&theta;&#8322;=-62&deg;</span>
+          </button>
+          <button data-pose="gripperFlip" class="pose-btn text-left px-3 py-2 rounded-xl text-xs font-medium border border-slate-200 bg-white/80 hover:bg-slate-100 text-slate-700 transition flex items-center justify-between">
+            <span>3. Pitch-Up Drop into Loader</span>
+            <span class="text-[10px] font-mono-tech text-slate-400">&theta;&#8322;=+140&deg;</span>
+          </button>
+          <button data-pose="trayDump" class="pose-btn text-left px-3 py-2 rounded-xl text-xs font-medium border border-slate-200 bg-white/80 hover:bg-slate-100 text-slate-700 transition flex items-center justify-between">
+            <span>4. Loader-to-Hopper Dump</span>
+            <span class="text-[10px] font-mono-tech text-slate-400">Curl 35&deg;</span>
+          </button>
+          <button data-pose="hopperUnload" class="pose-btn text-left px-3 py-2 rounded-xl text-xs font-medium border border-slate-200 bg-white/80 hover:bg-slate-100 text-slate-700 transition flex items-center justify-between">
+            <span>5. Hopper Unload</span>
+            <span class="text-[10px] font-mono-tech text-slate-400">Tilt 42&deg;</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Manual Joint Sliders -->
+      <section class="border-t border-slate-200/90 pt-3">
+        <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2.5">Manual Joint Controls</h2>
+        <div class="space-y-2.5">
+
+          <!-- Arm Lift Angle theta1 -->
+          <div>
+            <div class="flex justify-between text-[11px] mb-1">
+              <label for="slider-arm" class="font-medium text-slate-700">Main Arm Lift (&theta;&#8321;)</label>
+              <span id="val-arm" class="font-mono-tech text-slate-600">+38&deg; (1.20m)</span>
+            </div>
+            <input id="slider-arm" type="range" min="-18" max="45" step="0.5" value="38" class="cad-slider" />
+          </div>
+
+          <!-- Gripper Pitch theta2 -->
+          <div>
+            <div class="flex justify-between text-[11px] mb-1">
+              <label for="slider-pitch" class="font-medium text-slate-700">Gripper Pitch / Flip (&theta;&#8322;)</label>
+              <span id="val-pitch" class="font-mono-tech text-slate-600">0&deg;</span>
+            </div>
+            <input id="slider-pitch" type="range" min="-65" max="140" step="1" value="0" class="cad-slider" />
+          </div>
+
+          <!-- Direct-Gear Jaws -->
+          <div>
+            <div class="flex justify-between text-[11px] mb-1">
+              <label for="slider-jaws" class="font-medium text-slate-700">Direct-Gear Jaws</label>
+              <span id="val-jaws" class="font-mono-tech text-slate-600">55% Open</span>
+            </div>
+            <input id="slider-jaws" type="range" min="0" max="100" step="1" value="55" class="cad-slider" />
+          </div>
+
+          <!-- Staging Tray Dump & Chute -->
+          <div>
+            <div class="flex justify-between text-[11px] mb-1">
+              <label for="slider-tray" class="font-medium text-slate-700">Loader Curl &amp; Chute Gate</label>
+              <span id="val-tray" class="font-mono-tech text-slate-600">0&deg;</span>
+            </div>
+            <input id="slider-tray" type="range" min="0" max="40" step="0.5" value="0" class="cad-slider" />
+          </div>
+
+          <!-- Hopper Tilt Cylinder -->
+          <div>
+            <div class="flex justify-between text-[11px] mb-1">
+              <label for="slider-hopper" class="font-medium text-slate-700">Hopper Tilt Cylinder</label>
+              <span id="val-hopper" class="font-mono-tech text-slate-600">0&deg;</span>
+            </div>
+            <input id="slider-hopper" type="range" min="0" max="45" step="0.5" value="0" class="cad-slider" />
+          </div>
+
+          <!-- Camera Pan / Tilt -->
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <div>
+              <div class="flex justify-between text-[11px] mb-1">
+                <label for="slider-cam-pan" class="font-medium text-slate-700">Cam Pan</label>
+                <span id="val-cam-pan" class="font-mono-tech text-slate-500">0&deg;</span>
+              </div>
+              <input id="slider-cam-pan" type="range" min="-60" max="60" step="1" value="0" class="cad-slider" />
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] mb-1">
+                <label for="slider-cam-tilt" class="font-medium text-slate-700">Cam Tilt</label>
+                <span id="val-cam-tilt" class="font-mono-tech text-slate-500">22&deg;</span>
+              </div>
+              <input id="slider-cam-tilt" type="range" min="-50" max="45" step="1" value="22" class="cad-slider" />
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Display Toggles -->
+      <section class="border-t border-slate-200/90 pt-3">
+        <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Display &amp; Inspection</h2>
+        <div class="grid grid-cols-2 gap-1.5">
+          <label class="flex items-center gap-2 p-2 rounded-xl bg-slate-100/80 hover:bg-slate-200/70 cursor-pointer text-[11px] font-medium text-slate-700 transition">
+            <input id="toggle-net" type="checkbox" checked class="rounded accent-amber-500 w-3.5 h-3.5" />
+            <span>1.2m Catch Net</span>
+          </label>
+          <label class="flex items-center gap-2 p-2 rounded-xl bg-slate-100/80 hover:bg-slate-200/70 cursor-pointer text-[11px] font-medium text-slate-700 transition">
+            <input id="toggle-xray" type="checkbox" class="rounded accent-amber-500 w-3.5 h-3.5" />
+            <span>Electronics X-Ray</span>
+          </label>
+          <label class="flex items-center gap-2 p-2 rounded-xl bg-slate-100/80 hover:bg-slate-200/70 cursor-pointer text-[11px] font-medium text-slate-700 transition">
+            <input id="toggle-wireframe" type="checkbox" class="rounded accent-amber-500 w-3.5 h-3.5" />
+            <span>Wireframe</span>
+          </label>
+          <label class="flex items-center gap-2 p-2 rounded-xl bg-slate-100/80 hover:bg-slate-200/70 cursor-pointer text-[11px] font-medium text-slate-700 transition">
+            <input id="toggle-dims" type="checkbox" class="rounded accent-amber-500 w-3.5 h-3.5" />
+            <span>Dimensions</span>
+          </label>
+        </div>
+
+        <!-- Mobile Camera Presets -->
+        <div class="mt-2.5 flex flex-wrap gap-1 md:hidden">
+          <button data-cam="iso" class="cam-btn px-2 py-1 text-[11px] font-medium rounded-lg bg-slate-800 text-white">Iso</button>
+          <button data-cam="side" class="cam-btn px-2 py-1 text-[11px] font-medium rounded-lg bg-slate-200 text-slate-700">Side</button>
+          <button data-cam="front" class="cam-btn px-2 py-1 text-[11px] font-medium rounded-lg bg-slate-200 text-slate-700">Front</button>
+          <button data-cam="top" class="cam-btn px-2 py-1 text-[11px] font-medium rounded-lg bg-slate-200 text-slate-700">Top</button>
+          <button data-cam="rear" class="cam-btn px-2 py-1 text-[11px] font-medium rounded-lg bg-slate-200 text-slate-700">Rear</button>
+        </div>
+      </section>
+
+      <!-- v5.3 Design Notes -->
+      <section class="border-t border-slate-200/90 pt-3">
+        <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">v5.3 Loader &amp; Electronics</h2>
+        <ul class="text-[11px] leading-snug text-slate-600 space-y-1 list-disc pl-4">
+          <li><strong>One-piece loader:</strong> the 3 slots are gone. One deep bucket (0.22 m walls, 0.30 m long) narrows from 0.54 m wide at the front to 0.34 m at the rear.</li>
+          <li><strong>Centred gripper:</strong> sits on the front lip with no slide. It pitches down to &minus;65&deg; to reach the ground and up to +140&deg; to flip back over the lip and drop the durian in.</li>
+          <li><strong>Dumping:</strong> the bucket tips back 35&deg;. Its 0.40 m rear wall swings open into a 55&deg; chute that reaches inside the hopper rim. The durian's free fall drops from 0.57 m to 0.29 m.</li>
+          <li><strong>Boom:</strong> 0.92 &rarr; 1.08 m, so the loader stays clear of the tracks during ground pickup.</li>
+        </ul>
+        <div class="mt-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Electronics (tick Electronics X-Ray)</div>
+        <ul class="text-[11px] leading-snug text-slate-600 space-y-0.5 mt-1">
+          <li><span class="inline-block w-2 h-2 rounded-sm mr-1.5" style="background:#1d4ed8"></span>24 V LiFePO4 battery (rear, counterweight)</li>
+          <li><span class="inline-block w-2 h-2 rounded-sm mr-1.5" style="background:#1e6b3b"></span>Maker ESP32 main controller</li>
+          <li><span class="inline-block w-2 h-2 rounded-sm mr-1.5" style="background:#1f4f82"></span>PCA9685 servo driver + 6 V servo supply: jaw, pitch, chute-gate, pan &amp; tilt servos</li>
+          <li><span class="inline-block w-2 h-2 rounded-sm mr-1.5" style="background:#a82828"></span>2 dual motor drivers &rarr; 4 drive motors, one per sprocket</li>
+          <li><span class="inline-block w-2 h-2 rounded-sm mr-1.5" style="background:#a82828"></span>4-channel actuator driver &rarr; arm lift, bucket tilt, hopper tilt</li>
+          <li><span class="inline-block w-2 h-2 rounded-sm mr-1.5" style="background:#1f4f82"></span>DC-DC 24 &rarr; 5 V logic supply</li>
+          <li><span class="inline-block w-2 h-2 rounded-sm mr-1.5" style="background:#4e8c57"></span>Camera: SG90 pan-tilt kit + ESP32-CAM on a 0.31 m mast</li>
+          <li><span class="inline-block w-2 h-2 rounded-sm mr-1.5" style="background:#2b2f33"></span>Cable drag chain on the left boom, sealed glands into the electronics bay</li>
+        </ul>
+      </section>
+
+      <!-- CAD Export Section -->
+      <section class="border-t border-slate-200/90 pt-3">
+        <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Export 3D CAD Geometry</h2>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-export-stl" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-sm flex items-center justify-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Export .STL
+          </button>
+          <button id="btn-export-obj" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-semibold shadow-sm flex items-center justify-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Export .OBJ
+          </button>
+        </div>
+        <p class="text-[10px] text-slate-400 mt-1.5 leading-tight">
+          Exports the robot assembly mesh (1 unit = 1 meter) for SolidWorks, Fusion 360, or Blender. On the published page the file comes zipped.
+        </p>
+      </section>
+
+    </div>
+  </aside>
+
+  <!-- Toast Notification Banner (Non-blocking replacement for alert) -->
+  <div id="toast-banner" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-2xl border border-slate-700 opacity-0 pointer-events-none transition-opacity duration-200 flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toast-msg">Export complete</span>
+  </div>
+
+  <!-- Main Three.js Application Module -->
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { STLExporter } from 'three/addons/exporters/STLExporter.js';
+    import { OBJExporter } from 'three/addons/exporters/OBJExporter.js';
+
+    // =========================================================================
+    // 1. GLOBAL CONFIGURATION, MATERIALS & KINEMATIC STATE
+    // =========================================================================
+    const COLORS = {
+      bg: 0xe6e9ef,
+      chassisGrey: 0x8a929a,
+      darkSteel: 0x525a63,
+      safetyYellow: 0xe8b923,
+      rubberTrack: 0x2b2f33,
+      purpleJaw: 0x7a497a,
+      sageGreen: 0x4e8c57,
+      uhmwpeWhite: 0xf0f2f5,
+      chrome: 0xd8dee6,
+      durianOlive: 0x6f7e32,
+      durianSpine: 0x8a9642,
+      woodPost: 0x6e4f35,
+      netGreen: 0x2e7d47
+    };
+
+    // Core kinematic parameters (1 unit = 1 meter)
+    // Coordinate system: +Y = Up (height Z), +Z = Forward, +X = Left
+    const GEOM = {
+      deckTopY: 0.335,
+      rearPivotZ: -0.44,
+      lowerPivotY: 0.74,
+      upperPivotY: 0.86,
+      armX: 0.305,         // Left/right arm center X (clears 0.46m hopper by 55mm/side)
+      boomLen: 1.08,       // v5.3: 0.92 -> 1.08 m so the loader stays ahead of the tracks at ground pickup
+      wristDropY: 0.3835,  // v5.3: lower boom tip down to the loader curl axle (bucket rear-bottom edge)
+      trayDepth: 0.30,     // One-piece loader bucket: front-to-back depth
+      trayWidth: 0.54,     // Bucket front width (fits between the coupler plates)
+      trayRearWidth: 0.34, // Bucket rear width: funnels into the 0.416 m hopper opening
+      trayWallH: 0.22,     // Deep side walls (v5.2 tray: 0.095 m)
+      trayLipH: 0.12,      // Low front lip the gripper flips over
+      gateLen: 0.40,       // Tall rear backstop that opens into the dump chute
+      gripPivotY: 0.18,    // Gripper pitch pivot: 60 mm above the lip ...
+      gripPivotZ: 0.34,    // ... and 40 mm ahead of it (only layout that clears -65..+140 deg)
+      armCylBaseZ: -0.36,  // Lower arm cylinder anchor Z on top deck
+      armCylBaseY: 0.355,  // Lower arm cylinder anchor Y on top deck
+      armCylAttachDist: 0.42, // Distance along lower yellow arm for cylinder clevis
+      hopperHingeZ: -0.40,
+      hopperHingeY: 0.365,
+      hopperCylBaseZ: 0.02,
+      hopperCylBaseY: 0.35,
+      hopperCylNoseDz: 0.74, // Relative to hopper hinge
+      hopperCylNoseDy: 0.22  // Relative to hopper hinge
+    };
+
+    // Current and target kinematic state (for smooth pose interpolation)
+    const state = {
+      armAngle: 38,        // deg (-18 to +45)
+      gripperPitch: 0,     // deg (-65 to +140)
+      jawOpen: 55,         // % (0 to 100)
+      trayDump: 0,         // deg (0 to 40)
+      hopperTilt: 0,       // deg (0 to 45)
+      camPan: 0,           // deg (-60 to +60)
+      camTilt: 22,         // deg (-50 to +45)
+      showHeldDurian: false,
+      activePoseName: '1.2m Catch Net'
+    };
+
+    let targetState = null; // Non-null while interpolating to a pose preset
+    let cameraTargetAnim = null; // Smooth camera preset transition
+
+    const POSE_PRESETS = {
+      catchNet: {
+        name: '1.2m Catch Net',
+        armAngle: 38,
+        gripperPitch: 0,
+        jawOpen: 55,
+        trayDump: 0,
+        hopperTilt: 0,
+        camPan: 0,
+        camTilt: 24,
+        showHeldDurian: false
+      },
+      groundPickup: {
+        name: 'Ground Pickup',
+        armAngle: -15,
+        gripperPitch: -62,
+        jawOpen: 70,
+        trayDump: 0,
+        hopperTilt: 0,
+        camPan: 0,
+        camTilt: -46,
+        showHeldDurian: true
+      },
+      gripperFlip: {
+        name: 'Pitch-Up Drop',
+        armAngle: 10,
+        gripperPitch: 140,
+        jawOpen: 18,
+        trayDump: 0,
+        hopperTilt: 0,
+        camPan: 0,
+        camTilt: 6,
+        showHeldDurian: true
+      },
+      trayDump: {
+        name: 'Loader-to-Hopper',
+        armAngle: 42,
+        gripperPitch: 90,
+        jawOpen: 20,
+        trayDump: 35,
+        hopperTilt: 0,
+        camPan: 0,
+        camTilt: 30,
+        showHeldDurian: false
+      },
+      hopperUnload: {
+        name: 'Hopper Unload',
+        armAngle: -5,
+        gripperPitch: 0,
+        jawOpen: 15,
+        trayDump: 0,
+        hopperTilt: 42,
+        camPan: 0,
+        camTilt: 0,
+        showHeldDurian: false
+      }
+    };
+
+    // =========================================================================
+    // 2. SCENE, CAMERA, RENDERER & STUDIO LIGHTING
+    // =========================================================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(COLORS.bg);
+    scene.fog = new THREE.Fog(COLORS.bg, 7, 18);
+
+    const camera = new THREE.PerspectiveCamera(
+      40,
+      container.clientWidth / container.clientHeight,
+      0.05,
+      50
+    );
+    camera.position.set(1.85, 1.38, 1.95);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.07;
+    controls.maxPolarAngle = Math.PI / 2 - 0.015;
+    controls.minDistance = 0.65;
+    controls.maxDistance = 8.0;
+    controls.target.set(0, 0.58, 0.15);
+    controls.update();
+
+    // CAD Studio Lighting (3-point soft setup)
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0xc8d0dc, 0.95);
+    hemiLight.position.set(0, 8, 0);
+    scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xfffdf7, 1.45);
+    keyLight.position.set(3.2, 5.5, 3.8);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.width = 2048;
+    keyLight.shadow.mapSize.height = 2048;
+    keyLight.shadow.camera.near = 0.5;
+    keyLight.shadow.camera.far = 16;
+    const sBound = 2.6;
+    keyLight.shadow.camera.left = -sBound;
+    keyLight.shadow.camera.right = sBound;
+    keyLight.shadow.camera.top = sBound;
+    keyLight.shadow.camera.bottom = -sBound;
+    keyLight.shadow.bias = -0.0004;
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0xdce8ff, 0.55);
+    fillLight.position.set(-3.5, 2.5, -2.5);
+    scene.add(fillLight);
+
+    // Subtle CAD Ground Plane & 1m / 0.1m Subdivision Grid
+    const groundGeo = new THREE.PlaneGeometry(24, 24);
+    const groundMat = new THREE.ShadowMaterial({ opacity: 0.16 });
+    const groundMesh = new THREE.Mesh(groundGeo, groundMat);
+    groundMesh.rotation.x = -Math.PI / 2;
+    groundMesh.receiveShadow = true;
+    scene.add(groundMesh);
+
+    const majorGrid = new THREE.GridHelper(10, 10, 0x9aa4b2, 0xc4ccd6);
+    majorGrid.position.y = 0.001;
+    scene.add(majorGrid);
+
+    const minorGrid = new THREE.GridHelper(4, 40, 0xb8c1cc, 0xd4dbe4);
+    minorGrid.position.y = 0.0005;
+    scene.add(minorGrid);
+
+    // =========================================================================
+    // 3. SHARED ENGINEERING MATERIALS
+    // =========================================================================
+    const mats = {
+      chassis: new THREE.MeshStandardMaterial({ color: COLORS.chassisGrey, roughness: 0.45, metalness: 0.25 }),
+      chassisDark: new THREE.MeshStandardMaterial({ color: COLORS.darkSteel, roughness: 0.5, metalness: 0.35 }),
+      yellow: new THREE.MeshStandardMaterial({ color: COLORS.safetyYellow, roughness: 0.35, metalness: 0.2 }),
+      track: new THREE.MeshStandardMaterial({ color: COLORS.rubberTrack, roughness: 0.85, metalness: 0.05 }),
+      purple: new THREE.MeshStandardMaterial({ color: COLORS.purpleJaw, roughness: 0.42, metalness: 0.15 }),
+      green: new THREE.MeshStandardMaterial({ color: COLORS.sageGreen, roughness: 0.55, metalness: 0.1 }),
+      white: new THREE.MeshStandardMaterial({ color: COLORS.uhmwpeWhite, roughness: 0.25, metalness: 0.05 }),
+      chrome: new THREE.MeshStandardMaterial({ color: COLORS.chrome, roughness: 0.15, metalness: 0.88 }),
+      bayShell: new THREE.MeshStandardMaterial({
+        color: COLORS.chassisGrey,
+        roughness: 0.45,
+        metalness: 0.25,
+        transparent: false,
+        opacity: 1.0,
+        side: THREE.DoubleSide
+      }),
+      pcbGreen: new THREE.MeshStandardMaterial({ color: 0x1e6b3b, roughness: 0.5, metalness: 0.1 }),
+      pcbRed: new THREE.MeshStandardMaterial({ color: 0xa82828, roughness: 0.5, metalness: 0.1 }),
+      pcbBlue: new THREE.MeshStandardMaterial({ color: 0x1f4f82, roughness: 0.45, metalness: 0.15 }),
+      batteryBlue: new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.4, metalness: 0.1 }),
+      durianBody: new THREE.MeshStandardMaterial({ color: COLORS.durianOlive, roughness: 0.78, metalness: 0.02 }),
+      durianSpike: new THREE.MeshStandardMaterial({ color: COLORS.durianSpine, roughness: 0.75, metalness: 0.02 }),
+      wood: new THREE.MeshStandardMaterial({ color: COLORS.woodPost, roughness: 0.85, metalness: 0.02 }),
+      net: new THREE.MeshStandardMaterial({ color: COLORS.netGreen, wireframe: true, side: THREE.DoubleSide })
+    };
+
+    // Helper: create a mesh with shadow flags enabled
+    function makeMesh(geo, mat, cast = true, receive = true) {
+      const m = new THREE.Mesh(geo, mat);
+      m.castShadow = cast;
+      m.receiveShadow = receive;
+      return m;
+    }
+
+    // Helper: procedural spiky durian with woody stem (radius ~0.085m, ~2.5-3kg scale)
+    function createDurian(radius = 0.082) {
+      const group = new THREE.Group();
+      const bodyGeo = new THREE.SphereGeometry(radius, 18, 14);
+      bodyGeo.scale(0.92, 1.08, 0.92);
+      const body = makeMesh(bodyGeo, mats.durianBody);
+      group.add(body);
+
+      // Fibonacci-distributed conical thorns
+      const spikeGeo = new THREE.ConeGeometry(radius * 0.17, radius * 0.28, 4);
+      const numSpikes = 68;
+      const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+      const upVec = new THREE.Vector3(0, 1, 0);
+
+      for (let i = 0; i < numSpikes; i++) {
+        const y = 1 - (i / (numSpikes - 1)) * 2;
+        const r = Math.sqrt(Math.max(0, 1 - y * y));
+        const theta = goldenAngle * i;
+        const nx = Math.cos(theta) * r;
+        const nz = Math.sin(theta) * r;
+        const dir = new THREE.Vector3(nx, y, nz).normalize();
+
+        const spike = makeMesh(spikeGeo, mats.durianSpike, false, true);
+        spike.position.set(dir.x * radius * 0.91, dir.y * radius * 1.04, dir.z * radius * 0.91);
+        spike.quaternion.setFromUnitVectors(upVec, dir);
+        group.add(spike);
+      }
+
+      // Woody stem (tangkai)
+      const stemGeo = new THREE.CylinderGeometry(0.008, 0.011, 0.048, 8);
+      const stem = makeMesh(stemGeo, mats.wood);
+      stem.position.y = radius * 1.15;
+      group.add(stem);
+
+      return group;
+    }
+
+    // Helper: procedural spur gear mesh for direct-gear jaws
+    function createSpurGear(pitchRadius, teeth, thickness, mat) {
+      const shape = new THREE.Shape();
+      const outerR = pitchRadius + 0.007;
+      const innerR = pitchRadius - 0.007;
+      const step = (Math.PI * 2) / teeth;
+
+      for (let i = 0; i < teeth; i++) {
+        const a0 = i * step;
+        const a1 = a0 + step * 0.22;
+        const a2 = a0 + step * 0.48;
+        const a3 = a0 + step * 0.72;
+        if (i === 0) shape.moveTo(Math.cos(a0) * innerR, Math.sin(a0) * innerR);
+        else shape.lineTo(Math.cos(a0) * innerR, Math.sin(a0) * innerR);
+        shape.lineTo(Math.cos(a1) * outerR, Math.sin(a1) * outerR);
+        shape.lineTo(Math.cos(a2) * outerR, Math.sin(a2) * outerR);
+        shape.lineTo(Math.cos(a3) * innerR, Math.sin(a3) * innerR);
+      }
+      shape.closePath();
+
+      const hole = new THREE.Path();
+      hole.absarc(0, 0, pitchRadius * 0.32, 0, Math.PI * 2, true);
+      shape.holes.push(hole);
+
+      const geo = new THREE.ExtrudeGeometry(shape, {
+        depth: thickness,
+        bevelEnabled: true,
+        bevelThickness: 0.0015,
+        bevelSize: 0.0015,
+        bevelSegments: 2
+      });
+      geo.center();
+      return makeMesh(geo, mat);
+    }
+
+    // Helper: dynamic telescoping hydraulic/electric linear cylinder
+    function createDynamicCylinder(barrelLen, barrelRadius, rodRadius) {
+      const barrelGroup = new THREE.Group();
+      const rodGroup = new THREE.Group();
+
+      // Yellow outer cylinder barrel (extends along +Z from origin)
+      const barrelGeo = new THREE.CylinderGeometry(barrelRadius, barrelRadius, barrelLen, 16);
+      barrelGeo.rotateX(Math.PI / 2);
+      barrelGeo.translate(0, 0, barrelLen / 2);
+      const barrel = makeMesh(barrelGeo, mats.yellow);
+      barrelGroup.add(barrel);
+
+      // End cap & clevis ring at base
+      const capGeo = new THREE.CylinderGeometry(barrelRadius * 1.15, barrelRadius * 1.15, 0.025, 16);
+      capGeo.rotateX(Math.PI / 2);
+      capGeo.translate(0, 0, barrelLen);
+      barrelGroup.add(makeMesh(capGeo, mats.chassisDark));
+
+      const baseEye = makeMesh(new THREE.CylinderGeometry(barrelRadius * 0.9, barrelRadius * 0.9, barrelRadius * 2.2, 12), mats.chassisDark);
+      baseEye.rotation.z = Math.PI / 2;
+      barrelGroup.add(baseEye);
+
+      // Chrome piston rod (extends along -Z from rodGroup origin back into barrel)
+      const rodGeo = new THREE.CylinderGeometry(rodRadius, rodRadius, barrelLen * 1.05, 14);
+      rodGeo.rotateX(Math.PI / 2);
+      rodGeo.translate(0, 0, -barrelLen * 0.525);
+      const rod = makeMesh(rodGeo, mats.chrome);
+      rodGroup.add(rod);
+
+      const tipEye = makeMesh(new THREE.CylinderGeometry(rodRadius * 1.5, rodRadius * 1.5, barrelRadius * 2.0, 12), mats.chassisDark);
+      tipEye.rotation.z = Math.PI / 2;
+      rodGroup.add(tipEye);
+
+      return { barrelGroup, rodGroup };
+    }
+
+    // Helper: orient a dynamic cylinder pair between two world/robot-local Vector3 points
+    function updateCylinderBetween(cyl, pBase, pTip) {
+      cyl.barrelGroup.position.copy(pBase);
+      cyl.barrelGroup.lookAt(pTip);
+      cyl.rodGroup.position.copy(pTip);
+      cyl.rodGroup.lookAt(pBase);
+      // Flip rodGroup so its -Z rod points toward pBase
+      cyl.rodGroup.rotateY(Math.PI);
+    }
+
+    // =========================================================================
+    // 4. BUILD THE v5.2 ROBOT ASSEMBLY (robotGroup — exported to STL / OBJ)
+    // =========================================================================
+    const robotGroup = new THREE.Group();
+    robotGroup.name = 'Durian_Robot_v5_3';
+    scene.add(robotGroup);
+
+    // -------------------------------------------------------------------------
+    // 4.1 TRACKED UNDERCARRIAGE (Left & Right Continuous Rubber Tracks)
+    // -------------------------------------------------------------------------
+    function buildTrackUnit(xPos) {
+      const unit = new THREE.Group();
+      unit.position.set(xPos, 0, 0);
+
+      const trackWidth = 0.20;
+      const halfSpan = 0.39; // Sprocket centers at z = ±0.39m (total length ~1.05m)
+      const rOuter = 0.14;
+      const rInner = 0.115;
+
+      // Extruded continuous rubber belt loop in YZ plane (extruded along X)
+      const beltShape = new THREE.Shape();
+      beltShape.absarc(halfSpan, rOuter, rOuter, -Math.PI / 2, Math.PI / 2, false);
+      beltShape.absarc(-halfSpan, rOuter, rOuter, Math.PI / 2, (3 * Math.PI) / 2, false);
+      beltShape.closePath();
+
+      const beltHole = new THREE.Path();
+      beltHole.absarc(halfSpan, rOuter, rInner, -Math.PI / 2, Math.PI / 2, false);
+      beltHole.absarc(-halfSpan, rOuter, rInner, Math.PI / 2, (3 * Math.PI) / 2, false);
+      beltHole.closePath();
+      beltShape.holes.push(beltHole);
+
+      const beltGeo = new THREE.ExtrudeGeometry(beltShape, {
+        depth: trackWidth,
+        bevelEnabled: true,
+        bevelThickness: 0.004,
+        bevelSize: 0.004,
+        bevelSegments: 2,
+        curveSegments: 24
+      });
+      // Rotate so shape's X becomes +Z (forward) and extrusion depth becomes X
+      beltGeo.translate(0, 0, -trackWidth / 2);
+      beltGeo.rotateY(-Math.PI / 2);
+      unit.add(makeMesh(beltGeo, mats.track));
+
+      // Molded rubber tread lugs around the track perimeter
+      const lugGeo = new THREE.BoxGeometry(trackWidth + 0.006, 0.016, 0.026);
+      const straightCount = 13;
+      for (let i = 0; i < straightCount; i++) {
+        const z = -halfSpan + (i / (straightCount - 1)) * (halfSpan * 2);
+        const topLug = makeMesh(lugGeo, mats.track);
+        topLug.position.set(0, rOuter * 2 + 0.006, z);
+        unit.add(topLug);
+
+        const botLug = makeMesh(lugGeo, mats.track);
+        botLug.position.set(0, 0.006, z);
+        unit.add(botLug);
+      }
+      // Curved front & rear end lugs
+      const arcLugs = 7;
+      for (let endSign of [-1, 1]) {
+        for (let i = 1; i < arcLugs; i++) {
+          const ang = -Math.PI / 2 + (i / arcLugs) * Math.PI;
+          const z = endSign * (halfSpan + Math.cos(ang) * (rOuter + 0.006));
+          const y = rOuter + Math.sin(ang) * (rOuter + 0.006);
+          const lug = makeMesh(lugGeo, mats.track);
+          lug.position.set(0, y, z);
+          lug.rotation.x = endSign > 0 ? -ang + Math.PI / 2 : ang - Math.PI / 2;
+          unit.add(lug);
+        }
+      }
+
+      // Track inner steel frame rail
+      const frameBeam = makeMesh(new THREE.BoxGeometry(0.11, 0.09, halfSpan * 2), mats.chassisDark);
+      frameBeam.position.set(0, rOuter, 0);
+      unit.add(frameBeam);
+
+      // Front & Rear Yellow Toothed Drive Sprockets
+      for (let zSign of [-1, 1]) {
+        const sprocketGroup = new THREE.Group();
+        sprocketGroup.position.set(0, rOuter, zSign * halfSpan);
+
+        const drum = makeMesh(new THREE.CylinderGeometry(0.112, 0.112, trackWidth - 0.02, 20), mats.yellow);
+        drum.rotation.z = Math.PI / 2;
+        sprocketGroup.add(drum);
+
+        const hub = makeMesh(new THREE.CylinderGeometry(0.048, 0.048, trackWidth + 0.01, 14), mats.chassisDark);
+        hub.rotation.z = Math.PI / 2;
+        sprocketGroup.add(hub);
+
+        // Bolt ring on outer face
+        const boltGeo = new THREE.CylinderGeometry(0.007, 0.007, trackWidth + 0.015, 8);
+        boltGeo.rotateZ(Math.PI / 2);
+        for (let b = 0; b < 6; b++) {
+          const a = (b / 6) * Math.PI * 2;
+          const bolt = makeMesh(boltGeo, mats.chrome, false, false);
+          bolt.position.set(0, Math.sin(a) * 0.072, Math.cos(a) * 0.072);
+          sprocketGroup.add(bolt);
+        }
+        unit.add(sprocketGroup);
+      }
+
+      // v5.3: one drive gearmotor per sprocket, mounted inboard and coaxial with it
+      // (4 in total: the same 4-motor drive layout as the printed robot's TT motors)
+      const inb = -Math.sign(xPos);
+      for (let zSign of [-1, 1]) {
+        const motor = makeMesh(new THREE.CylinderGeometry(0.05, 0.05, 0.05, 18).rotateZ(Math.PI / 2), mats.track);
+        motor.position.set(inb * 0.083, rOuter, zSign * halfSpan);
+        unit.add(motor);
+        const band = makeMesh(new THREE.CylinderGeometry(0.052, 0.052, 0.008, 18).rotateZ(Math.PI / 2), mats.pcbRed);
+        band.position.set(inb * 0.07, rOuter, zSign * halfSpan);
+        unit.add(band);
+      }
+
+      // 3 Yellow Bottom Idler Rollers + 1 Top Carrier Roller
+      const rollerGeo = new THREE.CylinderGeometry(0.052, 0.052, trackWidth - 0.025, 16);
+      rollerGeo.rotateZ(Math.PI / 2);
+      const rollerCapGeo = new THREE.CylinderGeometry(0.022, 0.022, trackWidth - 0.01, 12);
+      rollerCapGeo.rotateZ(Math.PI / 2);
+
+      for (let rz of [-0.19, 0.0, 0.19]) {
+        const roller = makeMesh(rollerGeo, mats.yellow);
+        roller.position.set(0, 0.075, rz);
+        unit.add(roller);
+        const cap = makeMesh(rollerCapGeo, mats.chassisDark);
+        cap.position.set(0, 0.075, rz);
+        unit.add(cap);
+      }
+
+      // Top support roller
+      const topRoller = makeMesh(new THREE.CylinderGeometry(0.036, 0.036, trackWidth - 0.03, 14).rotateZ(Math.PI / 2), mats.yellow);
+      topRoller.position.set(0, 0.215, 0);
+      unit.add(topRoller);
+
+      return unit;
+    }
+
+    robotGroup.add(buildTrackUnit(0.32));   // Left track (outer edge 0.42m)
+    robotGroup.add(buildTrackUnit(-0.32));  // Right track (outer edge -0.42m -> 0.84m total width)
+
+    // Cross-axles connecting left and right track frames
+    for (let az of [-0.30, 0.30]) {
+      const axle = makeMesh(new THREE.CylinderGeometry(0.028, 0.028, 0.64, 14).rotateZ(Math.PI / 2), mats.chassisDark);
+      axle.position.set(0, 0.145, az);
+      robotGroup.add(axle);
+    }
+
+    // -------------------------------------------------------------------------
+    // 4.2 TWO-LAYER CHASSIS SEPARATION
+    //     (A) Lower Layer: Sealed IP65 Electronics Bay + Internal Components
+    //     (B) Top Layer: Flat Uncluttered Mechanical & Vision Deck
+    // -------------------------------------------------------------------------
+    const electronicsBayGroup = new THREE.Group();
+    robotGroup.add(electronicsBayGroup);
+
+    // Outer sealed IP65 enclosure box tucked between tracks (y = 0.115 to 0.31)
+    const bayW = 0.41, bayH = 0.195, bayL = 0.78;
+    const bayShell = makeMesh(new THREE.BoxGeometry(bayW, bayH, bayL), mats.bayShell);
+    bayShell.position.set(0, 0.212, 0.01);
+    electronicsBayGroup.add(bayShell);
+
+    // Side access doors, latches, and ventilation louvers on both sides
+    for (let xSign of [-1, 1]) {
+      const door = makeMesh(new THREE.BoxGeometry(0.008, 0.13, 0.32), mats.chassisDark);
+      door.position.set(xSign * (bayW / 2 + 0.002), 0.212, 0.08);
+      electronicsBayGroup.add(door);
+
+      // Two chrome door latches
+      for (let lz of [-0.04, 0.20]) {
+        const latch = makeMesh(new THREE.BoxGeometry(0.014, 0.025, 0.016), mats.chrome);
+        latch.position.set(xSign * (bayW / 2 + 0.006), 0.22, lz);
+        electronicsBayGroup.add(latch);
+      }
+
+      // Ventilation louvers at rear of electronics bay
+      for (let v = 0; v < 4; v++) {
+        const louver = makeMesh(new THREE.BoxGeometry(0.01, 0.01, 0.14), mats.chassisDark);
+        louver.position.set(xSign * (bayW / 2 + 0.003), 0.175 + v * 0.024, -0.22);
+        electronicsBayGroup.add(louver);
+      }
+    }
+
+    // Internal Electronics Components (revealed when Electronics X-Ray is enabled)
+    const internalElec = new THREE.Group();
+    internalElec.position.set(0, 0.13, 0.01);
+    electronicsBayGroup.add(internalElec);
+
+    // 1. 24V LiFePO4 Battery Pack (rear-center for natural counterweight)
+    const battery = makeMesh(new THREE.BoxGeometry(0.28, 0.11, 0.22), mats.batteryBlue);
+    battery.position.set(0, 0.06, -0.22);
+    internalElec.add(battery);
+    const battLabel = makeMesh(new THREE.BoxGeometry(0.18, 0.005, 0.10), mats.white);
+    battLabel.position.set(0, 0.116, -0.22);
+    internalElec.add(battLabel);
+    for (let tx of [-0.08, 0.08]) {
+      const term = makeMesh(new THREE.CylinderGeometry(0.01, 0.01, 0.02, 10), tx > 0 ? mats.pcbRed : mats.chassisDark);
+      term.position.set(tx, 0.125, -0.14);
+      internalElec.add(term);
+    }
+
+    // 2. Maker ESP32 Microcontroller Board (center)
+    const espBoard = makeMesh(new THREE.BoxGeometry(0.11, 0.014, 0.15), mats.pcbGreen);
+    espBoard.position.set(0.09, 0.02, 0.08);
+    internalElec.add(espBoard);
+    const espShield = makeMesh(new THREE.BoxGeometry(0.045, 0.012, 0.055), mats.chrome);
+    espShield.position.set(0.09, 0.033, 0.05);
+    internalElec.add(espShield);
+
+    // 3. Two L298N / Motor Driver Modules (side by side)
+    for (let mx of [-0.09, -0.09]) {
+      // placed front-right and mid-right
+    }
+    for (let mz of [-0.01, 0.17]) {
+      const driver = makeMesh(new THREE.BoxGeometry(0.11, 0.015, 0.12), mats.pcbRed);
+      driver.position.set(-0.09, 0.02, mz);
+      internalElec.add(driver);
+      const heatsink = makeMesh(new THREE.BoxGeometry(0.055, 0.048, 0.04), mats.chassisDark);
+      heatsink.position.set(-0.09, 0.048, mz);
+      internalElec.add(heatsink);
+    }
+
+    // 4. DC-DC Voltage Regulator Module (front-left)
+    const regBoard = makeMesh(new THREE.BoxGeometry(0.095, 0.014, 0.11), mats.pcbBlue);
+    regBoard.position.set(0.09, 0.02, 0.25);
+    internalElec.add(regBoard);
+    const inductor = makeMesh(new THREE.CylinderGeometry(0.016, 0.016, 0.025, 12), mats.chassisDark);
+    inductor.position.set(0.09, 0.038, 0.25);
+    internalElec.add(inductor);
+
+    // --- v5.3 additions: the control electronics from the printed robot, scaled up ---
+    // 5. PCA9685 16-ch servo driver: jaw, gripper pitch, chute gate, camera pan & tilt servos
+    const servoDriver = makeMesh(new THREE.BoxGeometry(0.062, 0.012, 0.025), mats.pcbBlue);
+    servoDriver.position.set(0.09, 0.02, -0.05);
+    internalElec.add(servoDriver);
+    const servoHeader = makeMesh(new THREE.BoxGeometry(0.05, 0.01, 0.008), mats.track);
+    servoHeader.position.set(0.09, 0.031, -0.058);
+    internalElec.add(servoHeader);
+
+    // 6. 6 V 5 A servo BEC (separate servo supply so servo current spikes can't reset the ESP32)
+    const servoBec = makeMesh(new THREE.BoxGeometry(0.045, 0.02, 0.032), mats.pcbBlue);
+    servoBec.position.set(0.09, 0.025, 0.335);
+    internalElec.add(servoBec);
+
+    // 7. 4-channel actuator driver: 2 arm lift cylinders, loader curl motor, hopper tilt cylinder
+    const actDriver = makeMesh(new THREE.BoxGeometry(0.10, 0.015, 0.10), mats.pcbRed);
+    actDriver.position.set(-0.09, 0.02, 0.325);
+    internalElec.add(actDriver);
+    const actSink = makeMesh(new THREE.BoxGeometry(0.07, 0.035, 0.05), mats.chassisDark);
+    actSink.position.set(-0.09, 0.043, 0.325);
+    internalElec.add(actSink);
+
+    // Sealed cable glands through the deck: arm harness (rear, under the left drag chain)
+    const armGland = makeMesh(new THREE.CylinderGeometry(0.016, 0.018, 0.024, 12), mats.track);
+    armGland.position.set(0.24, 0.347, -0.30);
+    robotGroup.add(armGland);
+
+    // Top Layer: Flat, Clean, Uncluttered Structural Deck (NO exposed electronics)
+    const topDeck = makeMesh(new THREE.BoxGeometry(0.68, 0.025, 1.04), mats.chassis);
+    topDeck.position.set(0, 0.3225, 0.0);
+    robotGroup.add(topDeck);
+
+    // Chamfered perimeter trim rail on top deck
+    const deckTrim = makeMesh(new THREE.BoxGeometry(0.70, 0.012, 1.06), mats.chassisDark);
+    deckTrim.position.set(0, 0.312, 0.0);
+    robotGroup.add(deckTrim);
+
+    // -------------------------------------------------------------------------
+    // 4.3 REAR-PIVOTED EXTENDED PARALLEL-LINKAGE ARMS (EXACTLY 1 CYL/SIDE)
+    // -------------------------------------------------------------------------
+    // Two tall rear vertical pivot towers at the back corners of the top deck
+    for (let xSign of [-1, 1]) {
+      const tx = xSign * GEOM.armX;
+      const towerH = GEOM.upperPivotY - GEOM.deckTopY + 0.05;
+      const tower = makeMesh(new THREE.BoxGeometry(0.055, towerH, 0.13), mats.chassis);
+      tower.position.set(tx, GEOM.deckTopY + towerH / 2, GEOM.rearPivotZ);
+      robotGroup.add(tower);
+
+      // Gusset support plate at tower base
+      const gusset = makeMesh(new THREE.BoxGeometry(0.035, 0.18, 0.14), mats.chassisDark);
+      gusset.position.set(tx, GEOM.deckTopY + 0.09, GEOM.rearPivotZ + 0.08);
+      robotGroup.add(gusset);
+
+      // Lower & upper steel pivot pins
+      for (let py of [GEOM.lowerPivotY, GEOM.upperPivotY]) {
+        const pin = makeMesh(new THREE.CylinderGeometry(0.018, 0.018, 0.09, 14).rotateZ(Math.PI / 2), mats.chrome);
+        pin.position.set(tx, py, GEOM.rearPivotZ);
+        robotGroup.add(pin);
+      }
+
+      // Lower cylinder anchor clevis on the top deck (1 per side)
+      const clevis = makeMesh(new THREE.BoxGeometry(0.05, 0.045, 0.06), mats.chassisDark);
+      clevis.position.set(tx, GEOM.deckTopY + 0.02, GEOM.armCylBaseZ);
+      robotGroup.add(clevis);
+    }
+
+    // Left & Right 4-Bar Parallel Linkage Arms
+    const lowerArmGroups = [];
+    const upperArmGroups = [];
+    const armCylinders = [];
+
+    for (let xSign of [-1, 1]) {
+      const ax = xSign * GEOM.armX;
+
+      // Lower main structural yellow boom
+      const lowerGroup = new THREE.Group();
+      lowerGroup.position.set(ax, GEOM.lowerPivotY, GEOM.rearPivotZ);
+
+      const mainBeam = makeMesh(new THREE.BoxGeometry(0.038, 0.072, GEOM.boomLen), mats.yellow);
+      mainBeam.position.set(0, 0, GEOM.boomLen / 2);
+      lowerGroup.add(mainBeam);
+
+      // Cylinder clevis bracket underneath the lower boom
+      const armClevis = makeMesh(new THREE.BoxGeometry(0.048, 0.045, 0.065), mats.chassisDark);
+      armClevis.position.set(0, -0.042, GEOM.armCylAttachDist);
+      lowerGroup.add(armClevis);
+
+      // v5.3: harness drag chain along the outside of the left boom (bay -> loader & gripper)
+      if (xSign > 0) {
+        const boomChain = makeMesh(new THREE.BoxGeometry(0.022, 0.03, GEOM.boomLen * 0.9), mats.track);
+        boomChain.position.set(0.031, 0.0, GEOM.boomLen * 0.5);
+        lowerGroup.add(boomChain);
+      }
+
+      robotGroup.add(lowerGroup);
+      lowerArmGroups.push(lowerGroup);
+
+      // Upper parallel leveling link
+      const upperGroup = new THREE.Group();
+      upperGroup.position.set(ax, GEOM.upperPivotY, GEOM.rearPivotZ);
+
+      const upperBeam = makeMesh(new THREE.BoxGeometry(0.026, 0.038, GEOM.boomLen), mats.yellow);
+      upperBeam.position.set(0, 0, GEOM.boomLen / 2);
+      upperGroup.add(upperBeam);
+
+      robotGroup.add(upperGroup);
+      upperArmGroups.push(upperGroup);
+
+      // EXACTLY ONE dynamic lift cylinder per side
+      const cyl = createDynamicCylinder(0.36, 0.028, 0.015);
+      robotGroup.add(cyl.barrelGroup);
+      robotGroup.add(cyl.rodGroup);
+      armCylinders.push({ cyl, x: ax });
+    }
+
+    // -------------------------------------------------------------------------
+    // 4.4 NESTED ELONGATED HOPPER + SINGLE FRONT TILT CYLINDER
+    // -------------------------------------------------------------------------
+    const hopperPivotGroup = new THREE.Group();
+    hopperPivotGroup.position.set(0, GEOM.hopperHingeY, GEOM.hopperHingeZ);
+    robotGroup.add(hopperPivotGroup);
+
+    // Rear hinge brackets on deck
+    for (let hx of [-0.16, 0.16]) {
+      const hBracket = makeMesh(new THREE.BoxGeometry(0.035, 0.05, 0.06), mats.chassisDark);
+      hBracket.position.set(hx, GEOM.deckTopY + 0.025, GEOM.hopperHingeZ);
+      robotGroup.add(hBracket);
+    }
+
+    // Build open-top elongated grey hopper (0.46m wide x 0.84m long) nested between arms
+    const hopW = 0.46, hopL = 0.84, hopH = 0.36, wallT = 0.022;
+    const hopCenterZ = hopL / 2 - 0.02; // extends from z=-0.02 to z=+0.82 in local hopper frame
+    const hopBaseY = 0.05;
+
+    // Hopper floor
+    const hopFloor = makeMesh(new THREE.BoxGeometry(hopW, wallT, hopL), mats.chassis);
+    hopFloor.position.set(0, hopBaseY, hopCenterZ);
+    hopperPivotGroup.add(hopFloor);
+
+    // Padded dark liner inside hopper floor
+    const hopPad = makeMesh(new THREE.BoxGeometry(hopW - 0.05, 0.012, hopL - 0.05), mats.track);
+    hopPad.position.set(0, hopBaseY + 0.014, hopCenterZ);
+    hopperPivotGroup.add(hopPad);
+
+    // Left & right outer walls
+    for (let sx of [-1, 1]) {
+      const sideWall = makeMesh(new THREE.BoxGeometry(wallT, hopH, hopL), mats.chassis);
+      sideWall.position.set(sx * (hopW / 2 - wallT / 2), hopBaseY + hopH / 2, hopCenterZ);
+      hopperPivotGroup.add(sideWall);
+    }
+
+    // Sloped front wall
+    const frontWall = makeMesh(new THREE.BoxGeometry(hopW, hopH, wallT), mats.chassis);
+    frontWall.position.set(0, hopBaseY + hopH / 2, hopCenterZ + hopL / 2 - 0.03);
+    frontWall.rotation.x = 0.18;
+    hopperPivotGroup.add(frontWall);
+
+    // Sloped rear unloading tailgate lip
+    const rearWall = makeMesh(new THREE.BoxGeometry(hopW, hopH * 0.72, wallT), mats.chassis);
+    rearWall.position.set(0, hopBaseY + hopH * 0.36, hopCenterZ - hopL / 2 + 0.01);
+    rearWall.rotation.x = -0.22;
+    hopperPivotGroup.add(rearWall);
+
+    // Top rim stiffener rails
+    for (let sx of [-1, 1]) {
+      const rim = makeMesh(new THREE.BoxGeometry(0.034, 0.022, hopL + 0.02), mats.chassisDark);
+      rim.position.set(sx * (hopW / 2 - 0.012), hopBaseY + hopH + 0.005, hopCenterZ);
+      hopperPivotGroup.add(rim);
+    }
+
+    // Front underside cylinder clevis on hopper
+    const hopClevis = makeMesh(new THREE.BoxGeometry(0.07, 0.05, 0.06), mats.chassisDark);
+    hopClevis.position.set(0, GEOM.hopperCylNoseDy - 0.04, GEOM.hopperCylNoseDz);
+    hopperPivotGroup.add(hopClevis);
+
+    // Durians resting inside the padded nested hopper
+    const hopperDurianPositions = [
+      [-0.10, hopBaseY + 0.105, 0.18],
+      [ 0.10, hopBaseY + 0.105, 0.22],
+      [-0.09, hopBaseY + 0.105, 0.42],
+      [ 0.10, hopBaseY + 0.105, 0.46],
+      [ 0.00, hopBaseY + 0.105, 0.65]
+    ];
+    for (const [dx, dy, dz] of hopperDurianPositions) {
+      const d = createDurian(0.082);
+      d.position.set(dx, dy, dz);
+      d.rotation.set(dx * 1.2, dz * 2.0, -dx);
+      hopperPivotGroup.add(d);
+    }
+
+    // Single Central Front Hopper Tilt Cylinder
+    const hopCylDeckAnchor = makeMesh(new THREE.BoxGeometry(0.07, 0.04, 0.06), mats.chassisDark);
+    hopCylDeckAnchor.position.set(0, GEOM.deckTopY + 0.02, GEOM.hopperCylBaseZ);
+    robotGroup.add(hopCylDeckAnchor);
+
+    const hopperCylinder = createDynamicCylinder(0.36, 0.030, 0.016);
+    robotGroup.add(hopperCylinder.barrelGroup);
+    robotGroup.add(hopperCylinder.rodGroup);
+
+    // -------------------------------------------------------------------------
+    // 4.5 FRONT WRIST COUPLER + ONE-PIECE DEEP LOADER BUCKET (v5.3)
+    //     No staging slots. One deep funnel-shaped bucket hinges on the coupler
+    //     axle at its rear-bottom edge. A curl gearmotor tips it backwards and a
+    //     tall white UHMWPE backstop doubles as the dump chute into the hopper.
+    // -------------------------------------------------------------------------
+    // This group translates along the 4-bar parallel arc while staying strictly vertical
+    const wristCouplerGroup = new THREE.Group();
+    robotGroup.add(wristCouplerGroup);
+
+    // Left & right vertical coupler plates joining upper & lower arm tips + downward drop
+    for (let xSign of [-1, 1]) {
+      const cx = xSign * GEOM.armX;
+      const couplerPlate = makeMesh(
+        new THREE.BoxGeometry(0.038, (GEOM.upperPivotY - GEOM.lowerPivotY) + GEOM.wristDropY + 0.04, 0.075),
+        mats.yellow
+      );
+      couplerPlate.position.set(cx, (GEOM.upperPivotY - GEOM.lowerPivotY - GEOM.wristDropY) / 2, 0);
+      wristCouplerGroup.add(couplerPlate);
+
+      // Front arm pivot pins
+      for (let py of [0, GEOM.upperPivotY - GEOM.lowerPivotY]) {
+        const pin = makeMesh(new THREE.CylinderGeometry(0.016, 0.016, 0.08, 12).rotateZ(Math.PI / 2), mats.chrome);
+        pin.position.set(cx, py, 0);
+        wristCouplerGroup.add(pin);
+      }
+    }
+
+    // Curl axle connecting left & right coupler plates (bucket is keyed to it)
+    const trayAxle = makeMesh(new THREE.CylinderGeometry(0.02, 0.02, GEOM.armX * 2 + 0.04, 14).rotateZ(Math.PI / 2), mats.chassisDark);
+    trayAxle.position.set(0, -GEOM.wristDropY, 0);
+    wristCouplerGroup.add(trayAxle);
+
+    // Bucket curl gearmotor (coaxial on the axle, fixed to the left coupler plate)
+    const curlMotor = makeMesh(new THREE.CylinderGeometry(0.042, 0.042, 0.075, 18).rotateZ(Math.PI / 2), mats.track);
+    curlMotor.position.set(GEOM.armX - 0.019 - 0.0375, -GEOM.wristDropY, 0);
+    wristCouplerGroup.add(curlMotor);
+    const curlGearbox = makeMesh(new THREE.BoxGeometry(0.03, 0.09, 0.09), mats.chassisDark);
+    curlGearbox.position.set(GEOM.armX - 0.019 - 0.015, -GEOM.wristDropY + 0.01, 0);
+    wristCouplerGroup.add(curlGearbox);
+
+    // Harness drag chain running down the left coupler plate to the loader
+    const couplerChain = makeMesh(new THREE.BoxGeometry(0.022, GEOM.wristDropY + 0.08, 0.03), mats.track);
+    couplerChain.position.set(GEOM.armX + 0.031, -GEOM.wristDropY / 2 + 0.04, -0.02);
+    wristCouplerGroup.add(couplerChain);
+
+    // Loader bucket group (rotates backward around the axle when dumping into the hopper)
+    const trayDumpGroup = new THREE.Group();
+    trayDumpGroup.position.set(0, -GEOM.wristDropY, 0);
+    wristCouplerGroup.add(trayDumpGroup);
+
+    const tD = GEOM.trayDepth;          // 0.30 m front-to-back
+    const fHW = GEOM.trayWidth / 2;     // 0.27 m front half-width
+    const rHW = GEOM.trayRearWidth / 2; // 0.17 m rear half-width (funnels into the 0.416 m hopper)
+    const wallH = GEOM.trayWallH;       // 0.22 m deep side walls (was 0.095 m)
+    const lipH = GEOM.trayLipH;         // 0.12 m low front lip the gripper flips over
+
+    // Helper: horizontal trapezoid plate (narrow rear edge at z=0, wide front edge at z=depth)
+    function makeTrapPlate(rw, fw, depth, thick, mat) {
+      const s = new THREE.Shape();
+      s.moveTo(-rw, 0); s.lineTo(rw, 0); s.lineTo(fw, depth); s.lineTo(-fw, depth); s.closePath();
+      const geo = new THREE.ExtrudeGeometry(s, { depth: thick, bevelEnabled: false });
+      geo.rotateX(Math.PI / 2);          // shape Y -> +Z (forward), extrusion -> -Y
+      geo.translate(0, thick, 0);        // plate spans y = 0..thick
+      return makeMesh(geo, mat);
+    }
+
+    // Floor + green padded liner
+    trayDumpGroup.add(makeTrapPlate(rHW, fHW, tD, 0.022, mats.chassis));
+    const linerPlate = makeTrapPlate(rHW - 0.02, fHW - 0.02, tD - 0.035, 0.012, mats.green);
+    linerPlate.position.set(0, 0.022, 0.012);
+    trayDumpGroup.add(linerPlate);
+
+    // Funnel side walls (angled inward towards the rear)
+    const sideLen = Math.hypot(tD, fHW - rHW);
+    const sideAng = Math.atan2(fHW - rHW, tD);
+    for (let sx of [-1, 1]) {
+      const sWall = makeMesh(new THREE.BoxGeometry(0.018, wallH, sideLen), mats.chassis);
+      sWall.position.set(sx * ((fHW + rHW) / 2 - 0.009), wallH / 2, tD / 2);
+      sWall.rotation.y = sx * sideAng;
+      trayDumpGroup.add(sWall);
+      // Top rim stiffener on each side wall
+      const sRim = makeMesh(new THREE.BoxGeometry(0.03, 0.016, sideLen), mats.chassisDark);
+      sRim.position.set(sx * ((fHW + rHW) / 2 - 0.009), wallH + 0.004, tD / 2);
+      sRim.rotation.y = sx * sideAng;
+      trayDumpGroup.add(sRim);
+    }
+
+    // Low front lip
+    const trayFrontWall = makeMesh(new THREE.BoxGeometry(fHW * 2, lipH, 0.018), mats.chassis);
+    trayFrontWall.position.set(0, lipH / 2, tD - 0.009);
+    trayDumpGroup.add(trayFrontWall);
+
+    // Two durians already in the bucket, resting against the rear backstop
+    const loaderDurians = [];
+    for (let dx of [-0.09, 0.09]) {
+      const d = createDurian(0.078);
+      d.position.set(dx, 0.034 + 0.078 * 1.08, 0.10);
+      d.rotation.set(dx * 3, dx * 5, 0.2);
+      trayDumpGroup.add(d);
+      loaderDurians.push(d);
+    }
+
+    // Tall hinged white UHMWPE backstop / dump chute at the narrow rear edge (z = 0)
+    // 0 deg: stands vertical as the rear wall. Opens backwards as the bucket curls so the
+    // chute tip lands inside the hopper rim and durians roll in instead of falling.
+    const tailgatePivot = new THREE.Group();
+    tailgatePivot.position.set(0, 0.02, 0);
+    trayDumpGroup.add(tailgatePivot);
+
+    const chuteLen = GEOM.gateLen;   // 0.40 m
+    const chuteW = rHW * 2 - 0.012;
+    const tailgateBed = makeMesh(new THREE.BoxGeometry(chuteW, chuteLen, 0.014), mats.white);
+    tailgateBed.position.set(0, chuteLen / 2, -0.007);
+    tailgatePivot.add(tailgateBed);
+
+    // Side guide rails on the chute (no lane rails: single wide lane)
+    for (let rx of [-chuteW / 2 + 0.006, chuteW / 2 - 0.006]) {
+      const rail = makeMesh(new THREE.BoxGeometry(0.012, chuteLen, 0.04), mats.white);
+      rail.position.set(rx, chuteLen / 2, 0.016);
+      tailgatePivot.add(rail);
+    }
+    // Rubber roll-off lip at the chute tip
+    const chuteTip = makeMesh(new THREE.CylinderGeometry(0.012, 0.012, chuteW, 12).rotateZ(Math.PI / 2), mats.track);
+    chuteTip.position.set(0, chuteLen, 0.004);
+    tailgatePivot.add(chuteTip);
+
+    // Chute gate servo (rides on the bucket's right rear corner)
+    const gateServo = makeMesh(new THREE.BoxGeometry(0.04, 0.054, 0.045), mats.track);
+    gateServo.position.set(-(rHW + 0.04), 0.045, 0.03);
+    trayDumpGroup.add(gateServo);
+
+    // -------------------------------------------------------------------------
+    // 4.6 CENTRED DIRECT-GEAR DUAL-JAW GRIPPER ON THE LOADER LIP (Pitch Pivot Only)
+    //     Pivot 40 mm ahead of and 60 mm above the lip. Pitches -65 deg (ground)
+    //     to +140 deg (flipped back over the lip to drop the durian into the bucket).
+    // -------------------------------------------------------------------------
+    // Side cheek brackets carrying the pitch shaft (outside the jaw swing)
+    for (let sx of [-1, 1]) {
+      const cheek = makeMesh(new THREE.BoxGeometry(0.012, 0.10, 0.08), mats.chassisDark);
+      cheek.position.set(sx * 0.171, (lipH + GEOM.gripPivotY) / 2 + 0.005, (tD + GEOM.gripPivotZ) / 2 - 0.004);
+      trayDumpGroup.add(cheek);
+    }
+    const pitchShaft = makeMesh(new THREE.CylinderGeometry(0.01, 0.01, 0.4, 10).rotateZ(Math.PI / 2), mats.chrome);
+    pitchShaft.position.set(-0.02, GEOM.gripPivotY, GEOM.gripPivotZ);
+    trayDumpGroup.add(pitchShaft);
+    // Gripper pitch servo, fixed on the bucket outside the right cheek
+    const pitchServo = makeMesh(new THREE.BoxGeometry(0.04, 0.055, 0.04), mats.track);
+    pitchServo.position.set(-0.199, GEOM.gripPivotY, GEOM.gripPivotZ);
+    trayDumpGroup.add(pitchServo);
+
+    // Rotary Pitch / Flip Pivot
+    const gripperPitchGroup = new THREE.Group();
+    gripperPitchGroup.position.set(0, GEOM.gripPivotY, GEOM.gripPivotZ);
+    trayDumpGroup.add(gripperPitchGroup);
+
+    // Pitch pivot housing
+    const pitchJoint = makeMesh(new THREE.CylinderGeometry(0.024, 0.024, 0.095, 14).rotateZ(Math.PI / 2), mats.chassisDark);
+    gripperPitchGroup.add(pitchJoint);
+
+    // Compact front mounting bracket for the simplified direct-gear jaws
+    const jawPlate = makeMesh(new THREE.BoxGeometry(0.15, 0.095, 0.024), mats.purple);
+    jawPlate.position.set(0, 0, 0.045);
+    gripperPitchGroup.add(jawPlate);
+
+    // Top drive servo for the direct-gear jaws
+    const jawServo = makeMesh(new THREE.BoxGeometry(0.052, 0.042, 0.055), mats.track);
+    jawServo.position.set(0.035, 0.068, 0.045);
+    gripperPitchGroup.add(jawServo);
+
+    // Left & Right Direct-Gear Jaws (integrated directly onto meshing spur gears)
+    const gearSep = 0.046; // Pitch radius = 0.046 -> centers at ±0.046m so gears mesh cleanly!
+    const leftJawGroup = new THREE.Group();
+    leftJawGroup.position.set(gearSep, 0, 0.065);
+    gripperPitchGroup.add(leftJawGroup);
+
+    const rightJawGroup = new THREE.Group();
+    rightJawGroup.position.set(-gearSep, 0, 0.065);
+    gripperPitchGroup.add(rightJawGroup);
+
+    function buildDirectGearJaw(isLeft) {
+      const g = new THREE.Group();
+      const s = isLeft ? 1 : -1;
+
+      // Spur gear lying in XZ plane (rotates around Y axis)
+      const gear = createSpurGear(gearSep, 14, 0.022, mats.purple);
+      gear.rotation.x = Math.PI / 2;
+      if (!isLeft) gear.rotation.z = Math.PI / 14; // Mesh teeth accurately
+      g.add(gear);
+
+      // Steel pivot shaft
+      const shaft = makeMesh(new THREE.CylinderGeometry(0.01, 0.01, 0.09, 10), mats.chrome);
+      g.add(shaft);
+
+      // Curved purple claw arm integrated directly onto the gear hub
+      const arm1 = makeMesh(new THREE.BoxGeometry(0.024, 0.058, 0.11), mats.purple);
+      arm1.position.set(s * 0.048, 0, 0.065);
+      arm1.rotation.y = s * -0.32;
+      g.add(arm1);
+
+      const arm2 = makeMesh(new THREE.BoxGeometry(0.024, 0.058, 0.115), mats.purple);
+      arm2.position.set(s * 0.045, 0, 0.165);
+      arm2.rotation.y = s * 0.38;
+      g.add(arm2);
+
+      // Compliant dark ribbed rubber inner grip pad (spine-friendly, no soft foam)
+      const pad = makeMesh(new THREE.BoxGeometry(0.014, 0.052, 0.095), mats.track);
+      pad.position.set(s * 0.032, 0, 0.16);
+      pad.rotation.y = s * 0.38;
+      g.add(pad);
+
+      // Rounded ski-tip cap (net-safe, prevents snagging nylon catch-net mesh)
+      const tip = makeMesh(new THREE.CylinderGeometry(0.014, 0.014, 0.058, 10), mats.track);
+      tip.position.set(s * 0.022, 0, 0.215);
+      g.add(tip);
+
+      return g;
+    }
+
+    leftJawGroup.add(buildDirectGearJaw(true));
+    rightJawGroup.add(buildDirectGearJaw(false));
+
+    // Optional durian held inside the jaws (visible in Ground Pickup & Pitch-Up Drop poses)
+    const heldDurian = createDurian(0.078);
+    heldDurian.position.set(0, 0, 0.195);
+    heldDurian.visible = false;
+    gripperPitchGroup.add(heldDurian);
+
+    // -------------------------------------------------------------------------
+    // 4.7 FRONT PAN-TILT CAMERA (v5.3: same parts as the printed robot)
+    //     Cytron SG90 pan-tilt kit (2 x SG90) + ESP32-CAM board on a 0.31 m mast,
+    //     lens at ~0.71 m so it sees over the loader to a durian on the ground.
+    //     Cables run down the mast through a deck gland into the electronics bay.
+    // -------------------------------------------------------------------------
+    const MAST_H = 0.31;
+    const camBaseGroup = new THREE.Group();
+    camBaseGroup.position.set(0, GEOM.deckTopY, 0.47);
+    robotGroup.add(camBaseGroup);
+
+    const camFoot = makeMesh(new THREE.BoxGeometry(0.08, 0.012, 0.08), mats.chassisDark);
+    camFoot.position.y = 0.006;
+    camBaseGroup.add(camFoot);
+    const camMast = makeMesh(new THREE.CylinderGeometry(0.018, 0.018, MAST_H, 16), mats.chassisDark);
+    camMast.position.y = 0.012 + MAST_H / 2;
+    camBaseGroup.add(camMast);
+    const camGland = makeMesh(new THREE.CylinderGeometry(0.012, 0.014, 0.02, 12), mats.track);
+    camGland.position.set(0.03, 0.01, -0.03);
+    camBaseGroup.add(camGland);
+
+    // Kit base plate + upright pan SG90 (blue body)
+    const kitBaseY = 0.012 + MAST_H;
+    const kitBase = makeMesh(new THREE.BoxGeometry(0.034, 0.006, 0.034), mats.green);
+    kitBase.position.y = kitBaseY + 0.003;
+    camBaseGroup.add(kitBase);
+    const panServo = makeMesh(new THREE.BoxGeometry(0.0126, 0.0227, 0.0228), mats.batteryBlue);
+    panServo.position.y = kitBaseY + 0.006 + 0.0114;
+    camBaseGroup.add(panServo);
+
+    const camPanGroup = new THREE.Group();
+    camPanGroup.position.y = kitBaseY + 0.006 + 0.0227;
+    camBaseGroup.add(camPanGroup);
+
+    const panBracket = makeMesh(new THREE.BoxGeometry(0.036, 0.003, 0.018), mats.green);
+    panBracket.position.y = 0.0015;
+    camPanGroup.add(panBracket);
+
+    // U-bracket side ears
+    for (let cx of [-0.0165, 0.0165]) {
+      const ear = makeMesh(new THREE.BoxGeometry(0.003, 0.032, 0.018), mats.green);
+      ear.position.set(cx, 0.016, 0);
+      camPanGroup.add(ear);
+    }
+
+    const camTiltGroup = new THREE.Group();
+    camTiltGroup.position.y = 0.024;
+    camPanGroup.add(camTiltGroup);
+
+    // Tilt SG90 lying across the U-bracket
+    const tiltServo = makeMesh(new THREE.BoxGeometry(0.0228, 0.0126, 0.0227), mats.batteryBlue);
+    camTiltGroup.add(tiltServo);
+
+    // ESP32-CAM board on the tilt plate + OV2640 lens
+    const camBody = makeMesh(new THREE.BoxGeometry(0.027, 0.040, 0.0045), mats.pcbGreen);
+    camBody.position.set(0, 0.012, 0.0145);
+    camTiltGroup.add(camBody);
+
+    const camLens = makeMesh(new THREE.CylinderGeometry(0.0045, 0.0055, 0.008, 16).rotateX(Math.PI / 2), mats.track);
+    camLens.position.set(0, 0.018, 0.0205);
+    camTiltGroup.add(camLens);
+
+    const camGlass = makeMesh(new THREE.CylinderGeometry(0.0032, 0.0032, 0.002, 16).rotateX(Math.PI / 2), mats.pcbBlue);
+    camGlass.position.set(0, 0.018, 0.0255);
+    camTiltGroup.add(camGlass);
+
+    // =========================================================================
+    // 5. TOGGLEABLE 1.2m ORCHARD CATCH NET REFERENCE (Excluded from STL/OBJ)
+    // =========================================================================
+    const catchNetGroup = new THREE.Group();
+    catchNetGroup.name = 'Orchard_Catch_Net_1_2m';
+    scene.add(catchNetGroup);
+
+    const netCenterX = 0;             // v5.3: gripper is centred on the loader
+    const netCenterZ = 0.95;          // Jaw centre reach at the 1.2 m catch pose (arm +38 deg)
+
+    // Wooden orchard support post & overhead crossbeams
+    const mainPost = makeMesh(new THREE.BoxGeometry(0.075, 1.75, 0.075), mats.wood);
+    mainPost.position.set(netCenterX - 0.42, 0.875, netCenterZ + 0.16);
+    catchNetGroup.add(mainPost);
+
+    const crossBeam = makeMesh(new THREE.BoxGeometry(0.95, 0.055, 0.055), mats.wood);
+    crossBeam.position.set(netCenterX - 0.06, 1.56, netCenterZ + 0.16);
+    catchNetGroup.add(crossBeam);
+
+    const sideBeam = makeMesh(new THREE.BoxGeometry(0.055, 0.055, 0.72), mats.wood);
+    sideBeam.position.set(netCenterX - 0.42, 1.52, netCenterZ - 0.08);
+    catchNetGroup.add(sideBeam);
+
+    // Base foot stabilizer
+    const baseFoot = makeMesh(new THREE.BoxGeometry(0.36, 0.045, 0.36), mats.wood);
+    baseFoot.position.set(netCenterX - 0.42, 0.0225, netCenterZ + 0.16);
+    catchNetGroup.add(baseFoot);
+
+    // Sagging green mesh catch net (catenary pocket resting at y = 1.12m so durian center is at 1.20m)
+    const netGeo = new THREE.PlaneGeometry(0.68, 0.56, 18, 16);
+    netGeo.rotateX(-Math.PI / 2);
+    const posAttr = netGeo.attributes.position;
+    for (let i = 0; i < posAttr.count; i++) {
+      const x = posAttr.getX(i);
+      const z = posAttr.getZ(i);
+      // Normalized radial distance from center
+      const nx = x / 0.34;
+      const nz = z / 0.28;
+      const sag = -0.36 * Math.max(0, 1 - 0.55 * (nx * nx + nz * nz));
+      posAttr.setY(i, sag);
+    }
+    netGeo.computeVertexNormals();
+    const netMesh = new THREE.Mesh(netGeo, mats.net);
+    netMesh.position.set(netCenterX, 1.48, netCenterZ);
+    catchNetGroup.add(netMesh);
+
+    // Durian resting inside the 1.2m catch net pocket
+    const netDurian = createDurian(0.085);
+    netDurian.position.set(netCenterX, 1.20, netCenterZ);
+    catchNetGroup.add(netDurian);
+
+    // =========================================================================
+    // 6. 3D DIMENSION ANNOTATIONS (Toggleable)
+    // =========================================================================
+    const dimGroup = new THREE.Group();
+    dimGroup.visible = false;
+    scene.add(dimGroup);
+
+    const dimLineMat = new THREE.LineBasicMaterial({ color: 0xd97706 });
+    const dimLabelDefs = [];
+    const dimContainer = document.getElementById('dimension-labels-container');
+
+    function addDimension(p1, p2, text) {
+      const geo = new THREE.BufferGeometry().setFromPoints([p1, p2]);
+      const line = new THREE.Line(geo, dimLineMat);
+      dimGroup.add(line);
+
+      // Small end ticks
+      for (const p of [p1, p2]) {
+        const dot = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 8), mats.yellow);
+        dot.position.copy(p);
+        dimGroup.add(dot);
+      }
+
+      const el = document.createElement('div');
+      el.className = 'dim-label';
+      el.textContent = text;
+      dimContainer.appendChild(el);
+
+      const mid = new THREE.Vector3().addVectors(p1, p2).multiplyScalar(0.5);
+      dimLabelDefs.push({ pos: mid, el });
+    }
+
+    // Key engineering dimensions
+    addDimension(new THREE.Vector3(0.52, 0.02, -0.525), new THREE.Vector3(0.52, 0.02, 0.525), 'Track Length: 1.05 m');
+    addDimension(new THREE.Vector3(-0.42, 0.02, -0.62), new THREE.Vector3(0.42, 0.02, -0.62), 'Track Width: 0.84 m');
+    addDimension(new THREE.Vector3(-0.62, 0.0, 0.95), new THREE.Vector3(-0.62, 1.20, 0.95), 'Catch Net: 1.20 m');
+    addDimension(new THREE.Vector3(0.0, 0.80, 0.145), new THREE.Vector3(0.0, 0.52, 0.145), 'Chute drop: 0.29 m (v5.2: 0.57 m)');
+    addDimension(new THREE.Vector3(0.24, 0.76, -0.44), new THREE.Vector3(0.24, 0.76, 0.42), 'Hopper: 0.86 m');
+
+    // =========================================================================
+    // 7. FORWARD KINEMATICS & DYNAMIC CYLINDER UPDATE LOOP
+    // =========================================================================
+    const vTmp1 = new THREE.Vector3();
+    const vTmp2 = new THREE.Vector3();
+
+    function applyKinematics() {
+      const th1 = THREE.MathUtils.degToRad(state.armAngle);
+      const th2 = THREE.MathUtils.degToRad(state.gripperPitch);
+      const trayRad = THREE.MathUtils.degToRad(state.trayDump);
+      const hopRad = THREE.MathUtils.degToRad(state.hopperTilt);
+
+      // 1. Rotate 4-bar parallel-linkage arms (negative rotation.x pitches +Z arm UP toward +Y)
+      for (const arm of lowerArmGroups) arm.rotation.x = -th1;
+      for (const arm of upperArmGroups) arm.rotation.x = -th1;
+
+      // 2. Keep wrist coupler strictly vertical along the circular arc
+      const wristY = GEOM.lowerPivotY + GEOM.boomLen * Math.sin(th1);
+      const wristZ = GEOM.rearPivotZ + GEOM.boomLen * Math.cos(th1);
+      wristCouplerGroup.position.set(0, wristY, wristZ);
+
+      // 3. Dynamically aim & telescope the SINGLE lift cylinder per side
+      let armCylLenM = 0;
+      for (const { cyl, x } of armCylinders) {
+        vTmp1.set(x, GEOM.armCylBaseY, GEOM.armCylBaseZ);
+        // Clevis attached at (0, -0.042, GEOM.armCylAttachDist) in lowerArmGroup local frame
+        const cz = GEOM.armCylAttachDist;
+        const cy = -0.042;
+        const tipZ = GEOM.rearPivotZ + cz * Math.cos(th1) - cy * Math.sin(th1);
+        const tipY = GEOM.lowerPivotY + cz * Math.sin(th1) + cy * Math.cos(th1);
+        vTmp2.set(x, tipY, tipZ);
+
+        updateCylinderBetween(cyl, vTmp1, vTmp2);
+        armCylLenM = vTmp1.distanceTo(vTmp2);
+      }
+
+      // 4. Loader bucket curl + tall UHMWPE backstop opening into the dump chute.
+      //    At 35 deg curl the gate has opened 110 deg, i.e. 145 deg from vertical in the world:
+      //    a 55 deg slide whose rubber tip sits inside the hopper rim.
+      trayDumpGroup.rotation.x = -trayRad;
+      const gateOpenRad = THREE.MathUtils.degToRad(Math.min(110, state.trayDump * (110 / 35)));
+      tailgatePivot.rotation.x = -gateOpenRad;
+      for (const d of loaderDurians) d.visible = state.trayDump < 4;
+
+      // 5. Gripper pitch / flip on the loader lip, and meshing direct-gear jaws
+      gripperPitchGroup.rotation.x = -th2;
+
+      // Counter-rotate meshing spur gears symmetrically
+      const jawRad = THREE.MathUtils.degToRad((state.jawOpen / 100) * 44 - 8);
+      leftJawGroup.rotation.y = jawRad;
+      rightJawGroup.rotation.y = -jawRad;
+
+      heldDurian.visible = state.showHeldDurian;
+
+      // 6. Nested hopper rear-hinged tilt & single front tilt cylinder
+      // Negative rotation.x lifts the +Z front nose UP while rear edge tilts down
+      hopperPivotGroup.rotation.x = -hopRad;
+      vTmp1.set(0, GEOM.hopperCylBaseY, GEOM.hopperCylBaseZ);
+      const nDz = GEOM.hopperCylNoseDz;
+      const nDy = GEOM.hopperCylNoseDy - 0.04;
+      const hTipZ = GEOM.hopperHingeZ + nDz * Math.cos(hopRad) - nDy * Math.sin(hopRad);
+      const hTipY = GEOM.hopperHingeY + nDz * Math.sin(hopRad) + nDy * Math.cos(hopRad);
+      vTmp2.set(0, hTipY, hTipZ);
+      updateCylinderBetween(hopperCylinder, vTmp1, vTmp2);
+
+      // 7. Front Pan-Tilt Camera Mast
+      camPanGroup.rotation.y = THREE.MathUtils.degToRad(state.camPan);
+      camTiltGroup.rotation.x = -THREE.MathUtils.degToRad(state.camTilt);
+
+      // 8. Compute world-space Jaw Center Height (Z in robotics convention) for telemetry
+      robotGroup.updateMatrixWorld(true);
+      const jawCenterWorld = new THREE.Vector3(0, 0, 0.195);
+      gripperPitchGroup.localToWorld(jawCenterWorld);
+
+      updateTelemetryUI(jawCenterWorld.y, armCylLenM);
+    }
+
+    // =========================================================================
+    // 8. UI BINDINGS, TELEMETRY, CAMERA PRESETS & CAD EXPORTERS
+    // =========================================================================
+    const elTelPose = document.getElementById('telemetry-pose');
+    const elTelTheta1 = document.getElementById('tel-theta1');
+    const elTelJawZ = document.getElementById('tel-jaw-z');
+    const elTelCylS1 = document.getElementById('tel-cyl-s1');
+    const elTelTheta2 = document.getElementById('tel-theta2');
+    const elTelHopper = document.getElementById('tel-hopper');
+
+    const sliders = {
+      arm: document.getElementById('slider-arm'),
+      pitch: document.getElementById('slider-pitch'),
+      jaws: document.getElementById('slider-jaws'),
+      tray: document.getElementById('slider-tray'),
+      hopper: document.getElementById('slider-hopper'),
+      camPan: document.getElementById('slider-cam-pan'),
+      camTilt: document.getElementById('slider-cam-tilt')
+    };
+
+    const valLabels = {
+      arm: document.getElementById('val-arm'),
+      pitch: document.getElementById('val-pitch'),
+      jaws: document.getElementById('val-jaws'),
+      tray: document.getElementById('val-tray'),
+      hopper: document.getElementById('val-hopper'),
+      camPan: document.getElementById('val-cam-pan'),
+      camTilt: document.getElementById('val-cam-tilt')
+    };
+
+    function updateTelemetryUI(jawHeightM, cylLenM) {
+      const sign1 = state.armAngle >= 0 ? '+' : '';
+      elTelPose.textContent = state.activePoseName;
+      elTelTheta1.textContent = `${sign1}${state.armAngle.toFixed(1)}°`;
+      elTelJawZ.textContent = `${Math.max(0, jawHeightM).toFixed(2)} m`;
+      elTelCylS1.textContent = `${Math.round(cylLenM * 1000)} mm`;
+      elTelTheta2.textContent = `${state.gripperPitch >= 0 ? '+' : ''}${state.gripperPitch.toFixed(0)}°`;
+      elTelHopper.textContent = `Hopper: ${state.hopperTilt.toFixed(0)}°`;
+
+      valLabels.arm.textContent = `${sign1}${state.armAngle.toFixed(0)}° (${Math.max(0, jawHeightM).toFixed(2)}m)`;
+      valLabels.pitch.textContent = `${state.gripperPitch >= 0 ? '+' : ''}${state.gripperPitch.toFixed(0)}°`;
+      valLabels.jaws.textContent = `${Math.round(state.jawOpen)}% Open`;
+      valLabels.tray.textContent = `${state.trayDump.toFixed(0)}°`;
+      valLabels.hopper.textContent = `${state.hopperTilt.toFixed(0)}°`;
+      valLabels.camPan.textContent = `${state.camPan.toFixed(0)}°`;
+      valLabels.camTilt.textContent = `${state.camTilt.toFixed(0)}°`;
+    }
+
+    function syncSlidersFromState() {
+      sliders.arm.value = state.armAngle;
+      sliders.pitch.value = state.gripperPitch;
+      sliders.jaws.value = state.jawOpen;
+      sliders.tray.value = state.trayDump;
+      sliders.hopper.value = state.hopperTilt;
+      sliders.camPan.value = state.camPan;
+      sliders.camTilt.value = state.camTilt;
+    }
+
+    function onManualSliderChange() {
+      targetState = null;
+      state.activePoseName = 'Manual Control';
+      state.armAngle = parseFloat(sliders.arm.value);
+      state.gripperPitch = parseFloat(sliders.pitch.value);
+      state.jawOpen = parseFloat(sliders.jaws.value);
+      state.trayDump = parseFloat(sliders.tray.value);
+      state.hopperTilt = parseFloat(sliders.hopper.value);
+      state.camPan = parseFloat(sliders.camPan.value);
+      state.camTilt = parseFloat(sliders.camTilt.value);
+
+      // Clear active highlight on pose buttons
+      document.querySelectorAll('.pose-btn').forEach(btn => {
+        btn.classList.remove('bg-amber-50', 'border-amber-400', 'font-semibold', 'text-slate-900');
+        btn.classList.add('bg-white/80', 'border-slate-200', 'font-medium', 'text-slate-700');
+      });
+    }
+
+    Object.values(sliders).forEach(s => s.addEventListener('input', onManualSliderChange));
+
+    // Pose Preset Buttons
+    document.querySelectorAll('.pose-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.pose;
+        const preset = POSE_PRESETS[key];
+        if (!preset) return;
+
+        targetState = { ...preset };
+        state.activePoseName = preset.name;
+        state.showHeldDurian = preset.showHeldDurian;
+
+        document.querySelectorAll('.pose-btn').forEach(b => {
+          b.classList.remove('bg-amber-50', 'border-amber-400', 'font-semibold', 'text-slate-900');
+          b.classList.add('bg-white/80', 'border-slate-200', 'font-medium', 'text-slate-700');
+        });
+        btn.classList.remove('bg-white/80', 'border-slate-200', 'font-medium', 'text-slate-700');
+        btn.classList.add('bg-amber-50', 'border-amber-400', 'font-semibold', 'text-slate-900');
+      });
+    });
+
+    // Camera View Presets
+    const CAM_VIEWS = {
+      iso:   { pos: new THREE.Vector3(1.85, 1.38, 1.95), target: new THREE.Vector3(0, 0.58, 0.15) },
+      side:  { pos: new THREE.Vector3(2.85, 0.85, 0.15), target: new THREE.Vector3(0, 0.60, 0.15) },
+      front: { pos: new THREE.Vector3(0.0,  0.88, 2.95), target: new THREE.Vector3(0, 0.62, 0.10) },
+      top:   { pos: new THREE.Vector3(0.01, 3.40, 0.20), target: new THREE.Vector3(0, 0.40, 0.20) },
+      rear:  { pos: new THREE.Vector3(0.0,  1.05,-2.70), target: new THREE.Vector3(0, 0.60, 0.05) },
+      reset: { pos: new THREE.Vector3(1.85, 1.38, 1.95), target: new THREE.Vector3(0, 0.58, 0.15) }
+    };
+
+    document.querySelectorAll('.cam-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.cam;
+        if (!CAM_VIEWS[key]) return;
+        cameraTargetAnim = {
+          pos: CAM_VIEWS[key].pos.clone(),
+          target: CAM_VIEWS[key].target.clone()
+        };
+      });
+    });
+
+    // Cancel camera auto-transition when user drags manually
+    controls.addEventListener('start', () => { cameraTargetAnim = null; });
+
+    // Display Toggles
+    document.getElementById('toggle-net').addEventListener('change', (e) => {
+      catchNetGroup.visible = e.target.checked;
+    });
+
+    document.getElementById('toggle-xray').addEventListener('change', (e) => {
+      const xray = e.target.checked;
+      mats.bayShell.transparent = xray;
+      mats.bayShell.opacity = xray ? 0.22 : 1.0;
+      mats.bayShell.depthWrite = !xray;
+      mats.bayShell.needsUpdate = true;
+    });
+
+    document.getElementById('toggle-wireframe').addEventListener('change', (e) => {
+      const wf = e.target.checked;
+      Object.values(mats).forEach(m => {
+        if (m !== mats.net) m.wireframe = wf;
+      });
+    });
+
+    document.getElementById('toggle-dims').addEventListener('change', (e) => {
+      const show = e.target.checked;
+      dimGroup.visible = show;
+      dimContainer.classList.toggle('hidden', !show);
+    });
+
+    // Collapsible HUD Panel Toggle
+    const hudPanel = document.getElementById('cad-hud-panel');
+    const hudToggleBtn = document.getElementById('hud-toggle-btn');
+    const hudToggleText = document.getElementById('hud-toggle-text');
+    let hudVisible = true;
+    hudToggleBtn.addEventListener('click', () => {
+      hudVisible = !hudVisible;
+      hudPanel.classList.toggle('translate-x-[120%]', !hudVisible);
+      hudPanel.classList.toggle('opacity-0', !hudVisible);
+      hudPanel.classList.toggle('pointer-events-none', !hudVisible);
+      hudToggleText.textContent = hudVisible ? 'Hide CAD Panel' : 'CAD Controls';
+    });
+
+    // Toast notification helper
+    const toastBanner = document.getElementById('toast-banner');
+    const toastMsg = document.getElementById('toast-msg');
+    let toastTimer = null;
+    function showToast(msg) {
+      toastMsg.textContent = msg;
+      toastBanner.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastBanner.classList.add('opacity-0'), 2800);
+    }
+
+    // Helper: trigger browser file download
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    // Hand a generated file to the viewer. Opened as a local file this is a plain browser
+    // download. On the published claude.ai page, downloads go through the viewer's
+    // "downloads" capability, which accepts .zip but not .stl/.obj, so the file is zipped.
+    let downloadsApi; // undefined until first asked
+    async function getDownloads() {
+      if (downloadsApi !== undefined) return downloadsApi;
+      try {
+        downloadsApi = (window.claude && typeof window.claude.use === 'function') ? await window.claude.use('downloads') : null;
+      } catch (e) {
+        downloadsApi = null;
+      }
+      return downloadsApi;
+    }
+
+    async function offerFile(name, data, mime) {
+      const dl = await getDownloads();
+      if (dl && window.JSZip) {
+        const zipName = name.replace(/\.[^.]+$/, '') + '.zip';
+        const zip = new JSZip();
+        zip.file(name, data);
+        const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+        try {
+          await dl.save({ filename: zipName, data: blob });
+          showToast(`Saved ${zipName} (contains ${name}, 1 unit = 1 meter)`);
+        } catch (err) {
+          if (err && err.code === 'declined') showToast('Export cancelled.');
+          else if (err && err.code === 'rate_limited') showToast('A save is already waiting for you to confirm it.');
+          else showToast('Saving files is unavailable here. Open the page in a desktop browser to export.');
+        }
+        return;
+      }
+      triggerDownload(new Blob([data], { type: mime }), name);
+      showToast(`Exported ${name} (1 unit = 1 meter)`);
+    }
+
+    // Export .STL (Robot assembly only, excludes grid & catch net)
+    document.getElementById('btn-export-stl').addEventListener('click', async () => {
+      try {
+        const exporter = new STLExporter();
+        const binarySTL = exporter.parse(robotGroup, { binary: true });
+        await offerFile('durian_robot_v5_3.stl', binarySTL.buffer, 'application/octet-stream');
+      } catch (err) {
+        console.error('STL Export Error:', err);
+        showToast('STL export failed. Check the browser console for details.');
+      }
+    });
+
+    // Export .OBJ (Robot assembly only, excludes grid & catch net)
+    document.getElementById('btn-export-obj').addEventListener('click', async () => {
+      try {
+        const exporter = new OBJExporter();
+        const objText = exporter.parse(robotGroup);
+        await offerFile('durian_robot_v5_3.obj', objText, 'text/plain');
+      } catch (err) {
+        console.error('OBJ Export Error:', err);
+        showToast('OBJ export failed. Check the browser console for details.');
+      }
+    });
+
+    // =========================================================================
+    // 9. RESPONSIVE RESIZE & ANIMATION LOOP
+    // =========================================================================
+    function onWindowResize() {
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }
+    window.addEventListener('resize', onWindowResize);
+
+    // Update 2D projected screen positions for 3D dimension labels
+    function updateDimensionLabels() {
+      if (!dimGroup.visible) return;
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      for (const item of dimLabelDefs) {
+        const p = item.pos.clone().project(camera);
+        if (p.z > 1) {
+          item.el.style.display = 'none';
+        } else {
+          item.el.style.display = 'block';
+          item.el.style.left = `${(p.x * 0.5 + 0.5) * w}px`;
+          item.el.style.top = `${(-p.y * 0.5 + 0.5) * h}px`;
+        }
+      }
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      // Smoothly interpolate toward selected Pose Preset
+      if (targetState) {
+        const alpha = 0.085;
+        let done = true;
+        const keys = ['armAngle', 'gripperPitch', 'jawOpen', 'trayDump', 'hopperTilt', 'camPan', 'camTilt'];
+        for (const k of keys) {
+          const diff = targetState[k] - state[k];
+          if (Math.abs(diff) > 0.002) {
+            state[k] += diff * alpha;
+            done = false;
+          } else {
+            state[k] = targetState[k];
+          }
+        }
+        syncSlidersFromState();
+        if (done) targetState = null;
+      }
+
+      // Smoothly interpolate Camera Preset
+      if (cameraTargetAnim) {
+        camera.position.lerp(cameraTargetAnim.pos, 0.09);
+        controls.target.lerp(cameraTargetAnim.target, 0.09);
+        if (camera.position.distanceTo(cameraTargetAnim.pos) < 0.015) {
+          cameraTargetAnim = null;
+        }
+      }
+
+      applyKinematics();
+      controls.update();
+      updateDimensionLabels();
+      renderer.render(scene, camera);
+    }
+
+    // Start simulation cleanly on window load
+    window.addEventListener('load', () => {
+      syncSlidersFromState();
+      applyKinematics();
+      animate();
+    });
+  </script>
+</body>
+</html>
