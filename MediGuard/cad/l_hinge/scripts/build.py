@@ -56,8 +56,8 @@ def l_hinge():
     prof = poly([(0, 0), (NUT_L, 0), (NUT_L, T), (T + CH, T), (T, T + CH), (T, HOLE_L), (0, HOLE_L)])   # (y, z)
     body = prof.extrude(W).transform(np.array([[0, 0, 1, -W / 2], [1, 0, 0, 0], [0, 1, 0, 0]], float))
     if BOSS_H > 0:      # boss on the outer face (y < 0), round hole through it (no teardrop: it's only 1 mm long)
-        boss = Manifold.cylinder(BOSS_H + 0.01, BOSS_D / 2, circular_segments=SEG).rotate([90, 0, 0]).translate([0, 0.01, HOLE_C])
-        boss -= Manifold.cylinder(BOSS_H + 2, HOLE_D / 2, circular_segments=SEG).rotate([90, 0, 0]).translate([0, 1, HOLE_C])
+        boss = Manifold.cylinder(BOSS_H + 0.01, BOSS_D / 2, -1.0, SEG).rotate([90, 0, 0]).translate([0, 0.01, HOLE_C])
+        boss -= Manifold.cylinder(BOSS_H + 2, HOLE_D / 2, -1.0, SEG).rotate([90, 0, 0]).translate([0, 1, HOLE_C])
         body += boss
     # 8 mm hole through the standing leg, along y; teardrop point toward +x (up when printed on its side)
     h8 = hole_cs(HOLE_D).extrude(T + 2).transform(np.array([[1, 0, 0, 0], [0, 0, 1, -1], [0, 1, 0, HOLE_C]], float))
@@ -76,14 +76,14 @@ def l_hinge():
 # ------------------------------------------------------------------ dummies for the checks / renders
 def m4_nut():
     n = hex_cs(NUT_AF).extrude(NUT_H).translate([0, NUT_C, T - NUT_DEPTH])
-    return n - Manifold.cylinder(NUT_H + 2, 2.0, circular_segments=32).translate([0, NUT_C, T - NUT_DEPTH - 1])
+    return n - Manifold.cylinder(NUT_H + 2, 2.0, -1.0, 32).translate([0, NUT_C, T - NUT_DEPTH - 1])
 
 def m4_bolt(length=12.0):
-    head = Manifold.cylinder(4.0, 3.5, circular_segments=32).translate([0, NUT_C, -4.0])
-    return head + Manifold.cylinder(length, 2.0, circular_segments=32).translate([0, NUT_C, 0])
+    head = Manifold.cylinder(4.0, 3.5, -1.0, 32).translate([0, NUT_C, -4.0])
+    return head + Manifold.cylinder(length, 2.0, -1.0, 32).translate([0, NUT_C, 0])
 
 def shaft8(length=24.0):
-    return Manifold.cylinder(length, 4.0, circular_segments=SEG).rotate([-90, 0, 0]).translate([0, -length / 2 + T / 2, HOLE_C])
+    return Manifold.cylinder(length, 4.0, -1.0, SEG).rotate([-90, 0, 0]).translate([0, -length / 2 + T / 2, HOLE_C])
 
 def assembly():
     return {"hinge": (l_hinge(), "#2f6db5"), "nut": (m4_nut(), "#9aa0a6"), "bolt": (m4_bolt(), "#6b7075"),

@@ -59,13 +59,13 @@ Y_CUP_END = Y_CUP_FLOOR - CUP_END                   # outer end of the cup
 
 def cyl_y(r, y0, y1, x=0.0, z=AX_Z, seg=SEG):
     lo, hi = sorted((y0, y1))
-    return Manifold.cylinder(hi - lo, r, circular_segments=seg).rotate([-90, 0, 0]).translate([x, lo, z])
+    return Manifold.cylinder(hi - lo, r, -1.0, seg).rotate([-90, 0, 0]).translate([x, lo, z])
 
 def cone_y(r0, r1, y0, y1, seg=SEG):
     """Frustum from radius r0 at y0 to r1 at y1."""
     if y1 < y0:
         y0, y1, r0, r1 = y1, y0, r1, r0
-    return Manifold.cylinder(y1 - y0, r0, r1, circular_segments=seg).rotate([-90, 0, 0]).translate([0, y0, AX_Z])
+    return Manifold.cylinder(y1 - y0, r0, r1, seg).rotate([-90, 0, 0]).translate([0, y0, AX_Z])
 
 def cap_B():
     """Yellow: head inside the L, one solid pin through the L hinge and the bearing."""
@@ -97,3 +97,26 @@ def bearing():
 def assembly():
     return {"l_hinge": (LH.l_hinge(), "#2f6db5"), "cap_B": (cap_B(), "#e0a030"), "cap_A": (cap_A(), "#d86a4a"),
             "bearing": (bearing(), "#c0c4c8")}
+
+
+# ------------------------------------------------------------------ MG996R horn on the hat (asked for 2026-12-19)
+# A 2.5 mm layer is added to the hat's closed end, with a slot the shape of the servo's double-arm horn.
+# The horn sits in the slot, so the servo turns the hat, the pin and the L hinge.
+HORN_L, HORN_W_HUB = 38.0, 12.2     # measured by the user: tip to tip, width at the hub
+HORN_W_TIP = 7.0                    # arm-end width: estimated from the photo, not measured
+HORN_CLR = 0.3                      # clearance all round
+HORN_LAYER_T = 2.5                  # added thickness = pocket depth (asked for)
+HORN_LAYER_D = COVER_D              # same 25 mm as the brim; the 38 mm horn's ends stick out past it
+
+def horn_outline():
+    c = HORN_CLR / 2
+    hub = CrossSection.circle(HORN_W_HUB / 2 + c, SEG)
+    tip = CrossSection.circle(HORN_W_TIP / 2 + c, SEG // 2)
+    off = HORN_L / 2 - HORN_W_TIP / 2
+    return CrossSection.batch_hull([hub, tip.translate([off, 0]), tip.translate([-off, 0])])
+
+def cap_A_horn():
+    layer = Manifold.cylinder(HORN_LAYER_T + 0.01, HORN_LAYER_D / 2, -1.0, SEG).translate([0, 0, -0.01])
+    layer -= Manifold.extrude(horn_outline(), HORN_LAYER_T + 0.1).translate([0, 0, -0.05])
+    layer = layer.rotate([90, 0, 0]).translate([0, Y_CUP_END, AX_Z])     # local z -> -y, outward from the hat's end
+    return cap_A() + layer
