@@ -16,6 +16,32 @@ TIP_CH   = 0.5                # chamfer on the pin tip (lead-in)
 FOOT_CH  = 0.4                # chamfer on the head's bed edge (no elephant foot)
 TOP_CH   = 0.6                # chamfer on the head's top edge
 
+# ---- MG996R horn version: the horn's flat top face sits in a pocket in the head's underside
+HORN_L, HORN_W_HUB = 38.0, 12.2   # measured by the user with calipers (tip to tip, width at the hub)
+HORN_W_TIP = 7.0                  # width at the arm ends: estimated from the photo, not measured
+HORN_T     = 2.6                  # pocket depth = horn arm thickness: estimated, check yours
+HORN_CLR   = 0.3                  # clearance all round, so the horn presses in without forcing
+SCREW_D, SCREW_H = 7.0, 2.2       # recess for the horn's centre screw head (screw goes in before the cap)
+HEAD_T_HORN = 6.0                 # head thickened from 3 mm: pocket 2.6 + screw recess 2.2 + 1.2 floor under the pin
+
+def horn_outline():
+    c = 0.5 * HORN_CLR
+    hub = CrossSection.circle(HORN_W_HUB / 2 + c, 96)
+    tip = CrossSection.circle(HORN_W_TIP / 2 + c, 48)
+    off = HORN_L / 2 - HORN_W_TIP / 2
+    return CrossSection.batch_hull([hub, tip.translate([off, 0]), tip.translate([-off, 0])])
+
+def cap_horn():
+    global HEAD_T
+    t0 = HEAD_T; HEAD_T = HEAD_T_HORN
+    try:
+        m = cap()
+    finally:
+        HEAD_T = t0
+    m -= Manifold.extrude(horn_outline(), HORN_T)
+    m -= Manifold.cylinder(HORN_T + SCREW_H, SCREW_D / 2, -1.0, 48)
+    return m
+
 def cap():
     r, R = PIN_D / 2, HEAD_D / 2
     z1 = HEAD_T + PIN_L
@@ -31,6 +57,11 @@ if __name__ == "__main__":
     OUT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else "..")
     P, V = os.path.join(OUT, "parts"), os.path.join(OUT, "previews")
     os.makedirs(P, exist_ok=True); os.makedirs(V, exist_ok=True)
+    mh = cap_horn(); qh = mh.to_mesh()
+    th = trimesh.Trimesh(np.asarray(qh.vert_properties[:, :3], float), np.asarray(qh.tri_verts), process=False)
+    th.export(os.path.join(P, "cap_35mm_pin_5mm_MG996R_horn.stl"))
+    bh = mh.bounding_box()
+    print(f"horn cap {bh[3]-bh[0]:.2f} x {bh[4]-bh[1]:.2f} x {bh[5]-bh[2]:.2f} mm  {mh.volume()/1000:.2f} cm3  watertight={th.is_watertight}")
     m = cap(); mm = m.to_mesh()
     t = trimesh.Trimesh(np.asarray(mm.vert_properties[:, :3], float), np.asarray(mm.tri_verts), process=False)
     t.export(os.path.join(P, "cap_35mm_pin_5mm.stl"))
