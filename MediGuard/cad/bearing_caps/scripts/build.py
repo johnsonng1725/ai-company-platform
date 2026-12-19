@@ -73,13 +73,14 @@ def cap_B():
     c += cone_y(PIN_D / 2, PIN_D / 2 - CHAMFER, Y_TIP_B + CHAMFER, Y_TIP_B)
     return c
 
-def cap_A():
+def cap_A(cup_end=CUP_END):
     """Orange: hollow hat over the pin end. A 11.5 mm ring presses on the inner ring; the 25 mm brim covers the
     bearing STANDOFF off its face; the back slopes in at 45° to the closed end."""
     rb, rc, rk = CUP_ID / 2, CUP_OD / 2, COVER_D / 2
     a_face = -Y_CUP_RIM                       # axial coordinate a = -y (outward from the bearing)
     a_brim0, a_brim1 = a_face + STANDOFF, a_face + STANDOFF + BRIM_T
-    a_floor, a_end = -Y_CUP_FLOOR, -Y_CUP_END
+    a_floor = -Y_CUP_FLOOR
+    a_end = a_floor + cup_end
     r_end = max(rc, rk - (a_end - a_brim1))   # 45° slope from the brim edge to the closed end
     prof = [(rb + CHAMFER, a_face), (rc, a_face), (rc, a_brim0), (rk, a_brim0), (rk, a_brim1), (r_end, a_end),
             (0.0, a_end), (0.0, a_floor), (rb, a_floor), (rb, a_face + CHAMFER)]
@@ -107,6 +108,8 @@ HORN_W_TIP = 7.0                    # arm-end width: estimated from the photo, n
 HORN_CLR = 0.3                      # clearance all round
 HORN_LAYER_T = 2.5                  # added thickness = pocket depth (asked for)
 HORN_LAYER_D = COVER_D              # same 25 mm as the brim; the 38 mm horn's ends stick out past it
+HORN_HAT_H = 8.5                    # overall hat height (asked for); the extra goes into the closed end
+HORN_CUP_END = HORN_HAT_H - HORN_LAYER_T - (Y_CUP_RIM - Y_CUP_FLOOR)   # closed end: 2.6 mm instead of 1.5
 
 def horn_outline():
     c = HORN_CLR / 2
@@ -118,5 +121,5 @@ def horn_outline():
 def cap_A_horn():
     layer = Manifold.cylinder(HORN_LAYER_T + 0.01, HORN_LAYER_D / 2, -1.0, SEG).translate([0, 0, -0.01])
     layer -= Manifold.extrude(horn_outline(), HORN_LAYER_T + 0.1).translate([0, 0, -0.05])
-    layer = layer.rotate([90, 0, 0]).translate([0, Y_CUP_END, AX_Z])     # local z -> -y, outward from the hat's end
-    return cap_A() + layer
+    layer = layer.rotate([90, 0, 0]).translate([0, Y_CUP_FLOOR - HORN_CUP_END, AX_Z])   # local z -> -y, outward from the hat's end
+    return cap_A(HORN_CUP_END) + layer

@@ -45,10 +45,10 @@ Use it in place of `01_cap_A_hat.stl` when an MG996R servo turns the pin.
 
 ![](previews/5_hat_MG996R_horn.png)
 
-- **What changed:** a 2.5 mm layer, 25 mm across, is added to the hat's closed end. It has a slot the shape of the servo's double-arm horn. The hat is **7.4 mm** tall, up from 4.9 mm. Everything on the bearing side is unchanged.
+- **What changed:** a 2.5 mm layer, 25 mm across, is added to the hat's closed end. It has a slot the shape of the servo's double-arm horn. The hat is **8.5 mm** tall, up from 4.9 mm: the closed end is also thickened from 1.5 to 2.6 mm (`HORN_HAT_H`). Everything on the bearing side is unchanged.
 - **Slot:** 38.0 mm long and 12.2 mm wide at the hub (your caliper readings), plus 0.3 mm clearance, and 2.5 mm deep. The horn is longer than the 25 mm hat, so its arms stick out about 6.5 mm on each side. The slot walls inside the hat take the turning force.
 - **Estimated, not measured:** arm-end width 7.0 mm (`HORN_W_TIP`). The horn must be 2.5 mm thick or less to sit flush.
-- **Centre screw:** the closed end is only 1.5 mm thick, with the pin right behind it, so there is no recess for the horn's centre screw head. Fit the horn **without** that screw: glue the horn into the slot (CA glue), then push it onto the servo's spline. The servo mount and the bearing keep everything in line along the axis.
+- **Centre screw:** the pin sits right behind the closed end, so there is no recess for the horn's centre screw head. Fit the horn **without** that screw: glue the horn into the slot (CA glue), then push it onto the servo's spline. The servo mount and the bearing keep everything in line along the axis.
 - **Print:** slot face on the bed, opening up. The slot's roof is a short 12.5 mm bridge, so no supports are needed.
 
 ## Hardware
