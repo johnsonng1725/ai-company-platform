@@ -29,8 +29,8 @@ The bracket stands on the deck, outboard of the gears. It holds the MG996R by it
 
 - **Plate:** 68 mm wide, 5 mm thick. The servo body goes through a window and its tabs sit on the plate's gear-side face.
 - **Tab holes:** slotted, **±3 mm up and down**. This sets how deep the teeth mesh, and takes up any error in the 75 mm pivot height read from your photo.
-- **Foot and gussets:** a 5 mm foot runs 30 mm outboard along the deck under the servo body, with a gusset at each end.
-- **Slot for the metal angle:** a 15.8 × 2.2 mm slot runs across the whole underside (plate and foot), straight below the pivot, so the bracket sits flat over the angle's 15 × 1.8 mm deck leg (your measurement, plus 0.4 mm clearance). 2.8 mm of foot stays over the slot. Settings: `ANG_W`, `ANG_T`, `ANG_X`.
+- **Foot and gussets:** a foot runs 30 mm outboard along the deck under the servo body, with a gusset at each end.
+- **Relief for the metal angle:** the whole underside between the two ears is cut away by **4.4 mm** (the angle's 1.8 mm + the 2.2 mm you asked for + 0.4 mm clearance), through the full depth. Only the ears touch the deck, so the angle's flat leg can sit anywhere along the plate. To keep the strength, the foot was made 4.4 mm thicker on top, so there is still a full 5 mm of plastic over the cut, and the ears are 9.4 mm tall with Ø7.5 counterbores so 12 mm screws still reach the deck. Setting: `ANG_EXTRA`, `RELIEF`.
 
 ![](previews/7_bracket_underside.png)
 - **Deck screws:** 4, through ears past each end of the plate, so a screwdriver reaches them with the servo fitted. Countersunk for Ø3–3.5 mm wood screws.
@@ -43,7 +43,7 @@ The bracket stands on the deck, outboard of the gears. It holds the MG996R by it
 - The shaft's distance from the end of the body, the tab height and the horn hub height are guesses. They only set where the bracket ends up on the deck, which you fix when fitting, so they don't change the part.
 
 **Fitting (per side)**
-1. **Check the metal angle under the pivot.** The bracket's slot fits over the angle's deck leg. If a screw head in that leg sits under the bracket, it will rock: move the bracket along the leg, or deepen the slot (`ANG_T`). Also check the angle's upright leg: the servo gear turns in the same plane as the arm, so if the arm lies flat on the post, the gear can rub the angle's screw heads. Turn the arm by hand with the gears fitted and look.
+1. **Check the metal angle under the pivot.** Its flat leg goes under the bracket, between the ears. If a screw head in that leg is taller than 2.6 mm, the bracket will rock: raise `ANG_EXTRA`. Also check the angle's upright leg: the servo gear turns in the same plane as the arm, so if the arm lies flat on the post, the gear can rub the angle's screw heads. Turn the arm by hand with the gears fitted and look.
 2. Bolt the gear to the arm strip (see above).
 3. Centre the servo first: power it and send it to the angle you want for the arm's middle position. Then push the pinion onto the spline and screw it down through the Ø6 hole.
 4. Fit the servo in the bracket with 4 × M3 × 10 bolts. The nuts go on the outer face. Leave them finger-tight, with the servo at the middle of the slots.
@@ -72,7 +72,7 @@ The bracket stands on the deck, outboard of the gears. It holds the MG996R by it
 |---|---|---|
 | `01_arm_gear_40T.stl` | 1 per side | Channel face on the bed, counterbores up. |
 | `02_servo_pinion_20T_MG996R.stl` | 1 per side | Horn flange on the bed, teeth up. The horn pocket's roof is a short bridge. |
-| `03_servo_bracket_MG996R.stl` | 1 per side | Tab face on the bed; the foot and gussets stand up. 88 × 45 × 30 mm, about 23 cm³ solid. 4 walls, 40 % infill. |
+| `03_servo_bracket_MG996R.stl` | 1 per side | Tab face on the bed; the foot and gussets stand up. 88 × 45 × 30 mm, about 24 cm³ solid. 4 walls, 40 % infill. |
 
 The gears and the bracket work on both sides as printed. Print the teeth strong: **0.16 mm layers, 4 walls, 40 % infill** or more.
 

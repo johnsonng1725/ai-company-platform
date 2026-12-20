@@ -136,13 +136,17 @@ BR_CLR = 0.5                   # window clearance round the body
 ADJ = 3.0                      # height adjustment, +- (slotted tab holes)
 PLATE_T = 5.0
 BR_W = 68.0                    # plate width along x
-FOOT_T, FOOT_L = 5.0, 30.0     # foot on the deck, under the servo body (5 mm: 2.8 mm stays over the angle slot)
+FOOT_T, FOOT_L = 5.0, 30.0     # foot under the servo body: 5 mm of plastic left ABOVE the relief
 EAR = 10.0                     # foot ears past the plate ends, for the deck screws
 GUSSET_T = 4.0
 WOOD_SCREW_D, WOOD_HEAD_D = 3.4, 6.5
-ANG_W, ANG_T = 15.0, 1.8       # metal angle's deck leg under the pivot (measured by the user, 2026-12-20)
-ANG_CLR = 0.4                  # clearance on the slot's width and depth
-ANG_X = 0.0                    # slot centre along x: straight below the pivot, like the servo shaft
+ANG_W, ANG_T = 15.0, 1.8       # metal angle's deck leg (measured by the user, 2026-12-20)
+ANG_EXTRA = 2.2                # more height asked for on top of the angle (user, 2026-12-20)
+ANG_CLR = 0.4
+RELIEF = ANG_T + ANG_EXTRA + ANG_CLR   # 4.4 mm: the whole underside between the ears is cut away by this much,
+                                       # so the angle can sit anywhere along the plate; only the ears touch the deck.
+                                       # The foot is made RELIEF thicker on top, so it keeps its full 5 mm.
+EAR_CB_D = 7.5                 # counterbore in the (now taller) ears, so 12 mm screws still reach the deck
 
 SV_AX_Y = -CD                                          # servo axis height in this frame
 DECK_Y = -PIVOT_H
@@ -162,13 +166,13 @@ def bracket():
     top = SV_AX_Y + SV_W / 2 + BR_CLR + ADJ + 7.0
     x0 = BODY_CX - BR_W / 2
     plate = Manifold.cube([BR_W, top - DECK_Y, PLATE_T]).translate([x0, DECK_Y, P0])
-    foot = Manifold.cube([BR_W + 2 * EAR, FOOT_T, FOOT_L]).translate([x0 - EAR, DECK_Y, P0])
+    foot = Manifold.cube([BR_W + 2 * EAR, RELIEF + FOOT_T, FOOT_L]).translate([x0 - EAR, DECK_Y, P0])
     m = plate + foot
     # gussets at both ends: plate to the far end of the foot
     g_top = top - 4.0
     for gx in (x0, x0 + BR_W - GUSSET_T):
         a = Manifold.cube([GUSSET_T, g_top - DECK_Y, 0.01]).translate([gx, DECK_Y, P0 + PLATE_T - 0.01])
-        b = Manifold.cube([GUSSET_T, FOOT_T, 0.01]).translate([gx, DECK_Y, P0 + FOOT_L - 0.01])
+        b = Manifold.cube([GUSSET_T, RELIEF + FOOT_T, 0.01]).translate([gx, DECK_Y, P0 + FOOT_L - 0.01])
         m += Manifold.batch_hull([a, b])
     # window for the body (taller by the adjustment travel)
     ww, wh = SV_L + 2 * BR_CLR, SV_W + 2 * BR_CLR + 2 * ADJ
@@ -180,12 +184,12 @@ def bracket():
     # deck screws in the ears, countersunk
     for ex in (x0 - EAR / 2, x0 + BR_W + EAR / 2):
         for ez in (P0 + 7.0, P0 + FOOT_L - 6.0):
-            m -= Manifold.cylinder(FOOT_T + 2, WOOD_SCREW_D / 2, -1.0, 32).rotate([-90, 0, 0]).translate([ex, DECK_Y - 1, ez])
+            m -= Manifold.cylinder(RELIEF + FOOT_T + 2, WOOD_SCREW_D / 2, -1.0, 32).rotate([-90, 0, 0]).translate([ex, DECK_Y - 1, ez])
             cs = Manifold.cylinder((WOOD_HEAD_D - WOOD_SCREW_D) / 2 + 0.01, WOOD_SCREW_D / 2, WOOD_HEAD_D / 2, 32)
             m -= cs.rotate([-90, 0, 0]).translate([ex, DECK_Y + FOOT_T - (WOOD_HEAD_D - WOOD_SCREW_D) / 2, ez])
-    # slot across the underside for the metal angle's deck leg, running the full depth of the bracket
-    sw, sd = ANG_W + 2 * ANG_CLR, ANG_T + ANG_CLR
-    m -= Manifold.cube([sw, sd + 1, FOOT_L + 2]).translate([ANG_X - sw / 2, DECK_Y - 1, P0 - 1])
+            m -= Manifold.cylinder(RELIEF + 1, EAR_CB_D / 2, -1.0, 32).rotate([-90, 0, 0]).translate([ex, DECK_Y + FOOT_T, ez])
+    # relief across the whole underside between the ears, full depth: room for the metal angle's deck leg anywhere
+    m -= Manifold.cube([BR_W, RELIEF + 1, FOOT_L + 2]).translate([x0, DECK_Y - 1, P0 - 1])
     return m
 
 
