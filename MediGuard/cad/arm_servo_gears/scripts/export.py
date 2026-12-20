@@ -22,6 +22,7 @@ def on_bed(m):
 PRINT = {
     "01_arm_gear_40T": arm_gear(),                       # arm channel on the bed, counterbores up
     "02_servo_pinion_20T_MG996R": pinion().rotate([180, 0, 0]),   # horn flange on the bed, teeth up
+    "03_servo_bracket_MG996R": bracket(),                # tab face on the bed, foot and gussets up
 }
 for name, m in PRINT.items():
     m = on_bed(m); t = tm(m); t.export(os.path.join(P, name + ".stl"))
@@ -50,3 +51,15 @@ render([(arm, "#c8964a"), (hat, "#222222"), (g, "#2f6db5"), (p, "#e0a030")], os.
 render([(on_bed(PRINT["01_arm_gear_40T"]).translate([-40, 0, 0]), "#2f6db5"),
         (on_bed(PRINT["02_servo_pinion_20T_MG996R"]).translate([25, 0, 0]), "#e0a030")],
        os.path.join(V, "3_print_orientation.png"), "Print orientation (no supports)", 35, -60, 45, (-5, 0, 5))
+
+br, sv = bracket(), servo_dummy()
+deck = Manifold.cube([150, 4, 90]).translate([-85, -PIVOT_H - 4, -15])
+up = lambda m: m.rotate([90, 0, 0])                    # this frame has y up; the renderer has z up
+parts = [(up(arm), "#c8964a"), (up(hat), "#222222"), (up(g), "#2f6db5"), (up(p), "#e0a030"),
+         (up(sv), "#333333"), (up(br), "#3aa05a")]
+render(parts + [(up(deck), "#d9c7a0")], os.path.join(V, "4_bracket_assembly.png"),
+       "Bracket (green) holding the MG996R 50 mm below the pivot", 20, -125, 65, (-5, -25, -30))
+render(parts + [(up(deck), "#d9c7a0")], os.path.join(V, "5_bracket_side.png"),
+       "Side view: arm + gears | servo | bracket, on the deck", 0, 0, 60, (0, -25, -35))
+render([(on_bed(br), "#3aa05a")], os.path.join(V, "6_bracket_print.png"),
+       "Bracket print orientation (no supports)", 35, -60, 50, (0, 0, 15))

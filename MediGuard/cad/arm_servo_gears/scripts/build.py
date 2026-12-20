@@ -114,3 +114,78 @@ def placed(pin_deg=0.0):
     gear = arm_gear().rotate([0, 0, -pin_deg / 2])
     pin = pinion().rotate([0, 0, pin_deg]).rotate([0, 0, 180]).translate([CD, 0, 0]).rotate([0, 0, SERVO_AT])
     return gear, pin
+
+
+# ------------------------------------------------------------------ servo bracket (asked for 2026-12-20)
+# Stands on the deck, outboard of the gears, and holds the MG996R by its four mounting tabs with the shaft
+# 50 mm straight below the pivot, pointing at the arm. Frame as above: y is up, the servo axis is at (0, -CD).
+# MG996R sizes: body 40.7 x 19.7 and tab holes 49.5 x 10 are the usual datasheet figures; SHAFT_FROM_END,
+# TAB_TO_TOP and the horn hub height are estimates. Only the body size and the tab holes are built into the
+# bracket: the rest is taken up when you place the bracket on the deck.
+PIVOT_H = 75.0                 # pivot centre above the deck (from your photo; the slots take up +-3 mm)
+SV_L, SV_W = 40.7, 19.7        # MG996R body
+SV_H = 37.0                    # body, bottom to case top (preview only)
+SHAFT_FROM_END = 10.2          # shaft centre from the near end of the body (estimate)
+TAB_HOLE_X, TAB_HOLE_Y = 49.5, 10.0
+TAB_L, TAB_T = 54.0, 2.5
+TAB_TO_TOP = 10.0              # tab underside to case top (estimate)
+HUB_H = 4.0                    # horn flange face to case top: the horn hub (estimate)
+BODY_DIR = -1                  # body extends toward -x from the shaft (away from the arm's horizontal direction)
+
+BR_CLR = 0.5                   # window clearance round the body
+ADJ = 3.0                      # height adjustment, +- (slotted tab holes)
+PLATE_T = 5.0
+BR_W = 68.0                    # plate width along x
+FOOT_T, FOOT_L = 4.0, 30.0     # foot on the deck, under the servo body
+EAR = 10.0                     # foot ears past the plate ends, for the deck screws
+GUSSET_T = 4.0
+WOOD_SCREW_D, WOOD_HEAD_D = 3.4, 6.5
+
+SV_AX_Y = -CD                                          # servo axis height in this frame
+DECK_Y = -PIVOT_H
+FLANGE_TOP_Z = FACE + SPACER + FLOOR_T + HORN_T         # pinion flange face toward the servo
+CASE_TOP_Z = FLANGE_TOP_Z + HUB_H
+P0 = CASE_TOP_Z + TAB_TO_TOP                           # plate face the tabs sit on
+BODY_CX = BODY_DIR * (SV_L / 2 - SHAFT_FROM_END)       # body centre along x
+
+
+def _slot(x, y, d, travel, h, z0):
+    a = Manifold.cylinder(h, d / 2, -1.0, 32).translate([x, y - travel, z0])
+    b = Manifold.cylinder(h, d / 2, -1.0, 32).translate([x, y + travel, z0])
+    return Manifold.batch_hull([a, b])
+
+
+def bracket():
+    top = SV_AX_Y + SV_W / 2 + BR_CLR + ADJ + 7.0
+    x0 = BODY_CX - BR_W / 2
+    plate = Manifold.cube([BR_W, top - DECK_Y, PLATE_T]).translate([x0, DECK_Y, P0])
+    foot = Manifold.cube([BR_W + 2 * EAR, FOOT_T, FOOT_L]).translate([x0 - EAR, DECK_Y, P0])
+    m = plate + foot
+    # gussets at both ends: plate to the far end of the foot
+    g_top = top - 4.0
+    for gx in (x0, x0 + BR_W - GUSSET_T):
+        a = Manifold.cube([GUSSET_T, g_top - DECK_Y, 0.01]).translate([gx, DECK_Y, P0 + PLATE_T - 0.01])
+        b = Manifold.cube([GUSSET_T, FOOT_T, 0.01]).translate([gx, DECK_Y, P0 + FOOT_L - 0.01])
+        m += Manifold.batch_hull([a, b])
+    # window for the body (taller by the adjustment travel)
+    ww, wh = SV_L + 2 * BR_CLR, SV_W + 2 * BR_CLR + 2 * ADJ
+    m -= Manifold.cube([ww, wh, PLATE_T + 2]).translate([BODY_CX - ww / 2, SV_AX_Y - wh / 2, P0 - 1])
+    # slotted tab holes (M3 bolt + nut; the nut goes on the outer face)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            m -= _slot(BODY_CX + sx * TAB_HOLE_X / 2, SV_AX_Y + sy * TAB_HOLE_Y / 2, 3.4, ADJ, PLATE_T + 2, P0 - 1)
+    # deck screws in the ears, countersunk
+    for ex in (x0 - EAR / 2, x0 + BR_W + EAR / 2):
+        for ez in (P0 + 7.0, P0 + FOOT_L - 6.0):
+            m -= Manifold.cylinder(FOOT_T + 2, WOOD_SCREW_D / 2, -1.0, 32).rotate([-90, 0, 0]).translate([ex, DECK_Y - 1, ez])
+            cs = Manifold.cylinder((WOOD_HEAD_D - WOOD_SCREW_D) / 2 + 0.01, WOOD_SCREW_D / 2, WOOD_HEAD_D / 2, 32)
+            m -= cs.rotate([-90, 0, 0]).translate([ex, DECK_Y + FOOT_T - (WOOD_HEAD_D - WOOD_SCREW_D) / 2, ez])
+    return m
+
+
+def servo_dummy():
+    """MG996R for previews and clearance checks: body, tabs, spline."""
+    body = Manifold.cube([SV_L, SV_W, SV_H]).translate([BODY_CX - SV_L / 2, SV_AX_Y - SV_W / 2, CASE_TOP_Z])
+    tabs = Manifold.cube([TAB_L, SV_W, TAB_T]).translate([BODY_CX - TAB_L / 2, SV_AX_Y - SV_W / 2, P0 - TAB_T])
+    spline = Manifold.cylinder(HUB_H, 3.0, -1.0, 32).translate([0, SV_AX_Y, FLANGE_TOP_Z])
+    return body + tabs + spline
