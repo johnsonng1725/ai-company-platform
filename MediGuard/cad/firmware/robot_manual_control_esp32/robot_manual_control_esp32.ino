@@ -14,17 +14,22 @@
 
       W / S        tracks forward / backward
       A / D        turn left / right (spin on the spot, or arc while W or S is held)
-      R / F        arm up / down       (2 x GA12-N20 turning the M4 lead screws, together)
-      U / J        left arm motor only, up / down   (to level the arm if one side gets ahead)
-      I / K        right arm motor only, up / down
+      R / F        arm up / down       (2 x MG996R through the 2:1 gears, a mirrored pair)
+      I / K        trim the right arm servo +/- (to stop the two sides fighting; the page
+                   shows the value: copy it into ARM_B_TRIM)
       T / G        gripper pitch up / down   (2 x MG90S, mirrored)
       Q / E        gripper open / close      (1 x MG90S)
       Space        stop everything
 
-  If the page stops talking for FAILSAFE_MS, all motors stop; servos hold.
+  If the page stops talking for FAILSAFE_MS, the tracks stop; servos hold.
 
-  Motor drivers: two inputs per motor (IN1/IN2), e.g. L298N with the ENA/ENB
+  Track driver: two inputs per motor (IN1/IN2), e.g. L298N with the ENA/ENB
   jumpers ON, MX1508, L9110S, DRV8833. Speed = PWM on one input.
+
+  Arm: each MG996R drives a 20-tooth gear that turns the arm's 40-tooth gear, so
+  the arm moves HALF the servo angle. All arm angles below are SERVO angles.
+  At power-on the arm servos jump straight to ARM_START: fit the gears with the arm
+  resting at its lowest point and the servos at ARM_START (see the README).
 */
 
 #include <WiFi.h>
@@ -50,12 +55,9 @@ const uint8_t LEFT_IN1  = 25;
 const uint8_t LEFT_IN2  = 26;
 const uint8_t RIGHT_IN1 = 32;
 const uint8_t RIGHT_IN2 = 33;
-// Arm lift: the two N20 motors, one on each channel of driver B, powered from 6 V
-const uint8_t ARM_L_IN1 = 18;   // left N20  -> driver B OUT1/OUT2
-const uint8_t ARM_L_IN2 = 19;
-const uint8_t ARM_R_IN1 = 27;   // right N20 -> driver B OUT3/OUT4
-const uint8_t ARM_R_IN2 = 13;
-// Servos: signal wires only; servo power comes from the 6 V supply
+// Servos: signal wires only; servo power comes from the 6 V supply (5 A or more)
+const uint8_t ARM_A_PIN   = 18; // arm servo on the left side (MG996R)
+const uint8_t ARM_B_PIN   = 19; // arm servo on the right side (MG996R, mirrored)
 const uint8_t PITCH_A_PIN = 21; // pitch servo on the left of the bracket
 const uint8_t PITCH_B_PIN = 22; // pitch servo on the right (mounted mirrored)
 const uint8_t GRIP_PIN    = 23; // jaw open/close servo
@@ -64,15 +66,22 @@ const uint8_t GRIP_PIN    = 23; // jaw open/close servo
 // Flip a direction if that motor runs the wrong way
 const bool INVERT_LEFT  = false;
 const bool INVERT_RIGHT = false;
-const bool INVERT_ARM_L = false;   // R should raise the arm on the left side
-const bool INVERT_ARM_R = false;   // ...and on the right side (often the opposite of the left)
 
 const int   PWM_MAX      = 255;
 const float SPIN_FACTOR  = 0.75f;  // spin-on-the-spot speed (fraction of the slider)
 const float ARC_INNER    = 0.35f;  // inner-track speed while arcing (W+A etc.)
 const float ACCEL_PER_S  = 4.0f;   // track ramp: full speed change takes 1/4 s
-const float ARM_SPEED_L  = 1.0f;   // arm motor duty (0..1). N20s are slow; keep it full.
-const float ARM_SPEED_R  = 1.0f;   // Lower the faster side a little if the arm keeps tilting.
+
+// Arm: servo A's angle. Servo B gets the mirror (180 - angle) + ARM_B_TRIM.
+// The arm moves half these numbers: 140 degrees of servo = 70 degrees of arm.
+const float ARM_START    = 20;     // power-on angle = arm resting at its lowest point
+const float ARM_MIN      = 20;     // lowest the arm may go
+const float ARM_MAX      = 160;    // highest. Raise slowly while testing; stop before anything hits.
+const float ARM_RATE     = 30;     // servo degrees per second at full speed (= 15 deg/s of arm)
+const float ARM_ACCEL    = 60;     // servo degrees per second^2: eases in and out, so the 50 cm arm doesn't jerk
+const float ARM_B_TRIM   = 0;      // degrees added to servo B; tune live with I/K, then copy here
+const float TRIM_RATE    = 4;      // I/K trim speed, degrees per second
+const bool  ARM_INVERT   = false;  // flip if R lowers the arm
 
 // Pitch: angle of servo A. Servo B gets the mirror (180 - angle) + its trim.
 const float PITCH_START  = 90;
@@ -98,22 +107,26 @@ const uint32_t SERVO_HZ      = 50;
 const uint8_t  SERVO_BITS    = 14;     // 0..16383 over 20 ms
 const int      SERVO_MIN_US  = 500;    // MG90S pulse range
 const int      SERVO_MAX_US  = 2400;
+const int      ARM_MIN_US    = 500;    // MG996R pulse range (0..180 degrees)
+const int      ARM_MAX_US    = 2500;
 
-void servoWrite(uint8_t pin, int deg) {
-  deg = constrain(deg, 0, 180);
-  uint32_t us = SERVO_MIN_US + (uint32_t)(SERVO_MAX_US - SERVO_MIN_US) * deg / 180;
+void servoWriteUs(uint8_t pin, float deg, int minUs, int maxUs) {
+  deg = constrain(deg, 0.0f, 180.0f);
+  uint32_t us = minUs + (uint32_t)((maxUs - minUs) * deg / 180.0f + 0.5f);
   ledcWrite(pin, us * ((1UL << SERVO_BITS) - 1) / (1000000UL / SERVO_HZ));
 }
+void servoWrite(uint8_t pin, int deg) { servoWriteUs(pin, deg, SERVO_MIN_US, SERVO_MAX_US); }
 
 // ===================== State =====================
 WebServer server(80);
 
-bool kW, kS, kA, kD, kR, kF, kT, kG, kQ, kE, kU, kJ, kI, kK;
+bool kW, kS, kA, kD, kR, kF, kT, kG, kQ, kE, kI, kK;
 float speedPct = 70;               // track speed slider, 0..100
 uint32_t lastCmdMs = 0, lastCtrlMs = 0;
 
 float leftCmd = 0, rightCmd = 0;   // ramped track outputs, -1..1
-float armL = 0, armR = 0;          // arm motor commands, -1..1
+float armDeg = ARM_START, armVel = 0, armTrim = ARM_B_TRIM;   // servo A angle, its speed, servo B trim
+float armWrittenA = -1, armWrittenB = -1;
 float pitchDeg = PITCH_START, gripDeg = GRIP_START;
 int   pitchWritten = -1, gripWritten = -1;
 
@@ -131,7 +144,7 @@ button.on{background:#e0a030;color:#111}.lbl{font-size:12px;color:#aaa;margin-bo
 #cam{max-width:100%;border-radius:8px;margin-top:8px;display:none}input[type=text]{width:260px}
 </style></head><body>
 <h1>Robot manual control</h1>
-<div>Keys: <b>WASD</b> tracks &middot; <b>R/F</b> arm &middot; <b>U/J I/K</b> left/right arm only &middot; <b>T/G</b> pitch &middot; <b>Q/E</b> open/close &middot; <b>Space</b> stop</div>
+<div>Keys: <b>WASD</b> tracks &middot; <b>R/F</b> arm &middot; <b>I/K</b> arm trim &middot; <b>T/G</b> pitch &middot; <b>Q/E</b> open/close &middot; <b>Space</b> stop</div>
 <div style="margin-top:6px">Track speed <input id=sp type=range min=20 max=100 value=70> <span id=spv>70</span>%</div>
 <div class=pads>
  <div><div class=lbl>Tracks</div><div class=pad>
@@ -140,9 +153,8 @@ button.on{background:#e0a030;color:#111}.lbl{font-size:12px;color:#aaa;margin-bo
  <div><div class=lbl>Arm / Pitch</div><div class=pad2>
   <button data-k=r>R<br>arm up</button><button data-k=t>T<br>pitch up</button>
   <button data-k=f>F<br>arm dn</button><button data-k=g>G<br>pitch dn</button></div></div>
- <div><div class=lbl>Level arm (one side)</div><div class=pad2>
-  <button data-k=u>U<br>left up</button><button data-k=i>I<br>right up</button>
-  <button data-k=j>J<br>left dn</button><button data-k=k>K<br>right dn</button></div></div>
+ <div><div class=lbl>Arm trim (right servo)</div><div class=pad2>
+  <button data-k=i>I<br>trim +</button><button data-k=k>K<br>trim -</button></div></div>
  <div><div class=lbl>Gripper</div><div class=pad2>
   <button data-k=q>Q<br>open</button><button data-k=e>E<br>close</button></div></div>
 </div>
@@ -151,7 +163,7 @@ button.on{background:#e0a030;color:#111}.lbl{font-size:12px;color:#aaa;margin-bo
  <br><input id=cu type=text> <button id=cb style="height:28px;padding:0 10px">Show</button></div>
 <img id=cam>
 <script>
-const held=new Set(),KEYS='wasdrftgqeujik';
+const held=new Set(),KEYS='wasdrftgqeik';
 const btns={};document.querySelectorAll('button[data-k]').forEach(b=>{const k=b.dataset.k;btns[k]=b;
  const on=e=>{e.preventDefault();held.add(k);paint()},off=e=>{held.delete(k);paint()};
  b.addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,off));});
@@ -195,7 +207,7 @@ float rampTo(float cur, float target, float maxStep) {
   return target;
 }
 
-void allKeysUp() { kW = kS = kA = kD = kR = kF = kT = kG = kQ = kE = kU = kJ = kI = kK = false; }
+void allKeysUp() { kW = kS = kA = kD = kR = kF = kT = kG = kQ = kE = kI = kK = false; }
 
 // ===================== Web handlers =====================
 void handleRoot() { server.send(200, "text/html", PAGE); }
@@ -210,17 +222,16 @@ void handleKeys() {
       case 'r': kR = true; break;  case 'f': kF = true; break;
       case 't': kT = true; break;  case 'g': kG = true; break;
       case 'q': kQ = true; break;  case 'e': kE = true; break;
-      case 'u': kU = true; break;  case 'j': kJ = true; break;
       case 'i': kI = true; break;  case 'k': kK = true; break;
     }
   }
   if (server.hasArg("v")) speedPct = constrain(server.arg("v").toFloat(), 0.0f, 100.0f);
   lastCmdMs = millis();
 
-  char buf[128];
-  snprintf(buf, sizeof(buf), "keys[%s]  L %+4d%%  R %+4d%%  arm L %s R %s  pitch %d deg  grip %d deg",
+  char buf[160];
+  snprintf(buf, sizeof(buf), "keys[%s]  L %+4d%%  R %+4d%%  arm servo %d deg (arm %+d)  trim %+.1f  pitch %d  grip %d",
            s.c_str(), (int)(leftCmd * 100), (int)(rightCmd * 100),
-           armL > 0 ? "UP" : (armL < 0 ? "DN" : "-"), armR > 0 ? "UP" : (armR < 0 ? "DN" : "-"),
+           (int)(armDeg + 0.5f), (int)((armDeg - ARM_MIN) / 2), armTrim,
            (int)pitchDeg, (int)gripDeg);
   server.send(200, "text/plain", buf);
 }
@@ -246,13 +257,25 @@ void control(float dt) {
   setMotor(LEFT_IN1,  LEFT_IN2,  leftCmd,  INVERT_LEFT);
   setMotor(RIGHT_IN1, RIGHT_IN2, rightCmd, INVERT_RIGHT);
 
-  // ---- Arm lift (no end stops: let go before the nut reaches the end of the screw) ----
-  // R/F move both motors; U/J and I/K move one side only, for levelling.
-  float both = (kR ? 1 : 0) - (kF ? 1 : 0);
-  armL = constrain(both + (kU ? 1 : 0) - (kJ ? 1 : 0), -1.0f, 1.0f);
-  armR = constrain(both + (kI ? 1 : 0) - (kK ? 1 : 0), -1.0f, 1.0f);
-  setMotor(ARM_L_IN1, ARM_L_IN2, armL * ARM_SPEED_L, INVERT_ARM_L);
-  setMotor(ARM_R_IN1, ARM_R_IN2, armR * ARM_SPEED_R, INVERT_ARM_R);
+  // ---- Arm lift: two MG996R, mirrored, through 2:1 gears ----
+  // Speed ramps up and down (ARM_ACCEL) and slows before each limit, so the long arm
+  // never starts or stops with a jerk. Servos hold their angle when no key is held.
+  float a = (kR ? 1 : 0) - (kF ? 1 : 0);
+  if (ARM_INVERT) a = -a;
+  float vTarget = a * ARM_RATE;
+  float vStop = sqrtf(2 * ARM_ACCEL * fmaxf(0.0f, vTarget > 0 ? ARM_MAX - armDeg : armDeg - ARM_MIN));
+  vTarget = constrain(vTarget, -vStop, vStop);              // brake in time for the limit
+  armVel = rampTo(armVel, vTarget, ARM_ACCEL * dt);
+  armDeg = constrain(armDeg + armVel * dt, ARM_MIN, ARM_MAX);
+  if (armDeg <= ARM_MIN || armDeg >= ARM_MAX) armVel = 0;
+  armTrim += ((kI ? 1 : 0) - (kK ? 1 : 0)) * TRIM_RATE * dt;
+  armTrim = constrain(armTrim, -20.0f, 20.0f);
+  float bDeg = 180 - armDeg + armTrim;
+  if (fabsf(armDeg - armWrittenA) >= 0.1f || fabsf(bDeg - armWrittenB) >= 0.1f) {
+    servoWriteUs(ARM_A_PIN, armDeg, ARM_MIN_US, ARM_MAX_US);
+    servoWriteUs(ARM_B_PIN, bDeg,   ARM_MIN_US, ARM_MAX_US);
+    armWrittenA = armDeg; armWrittenB = bDeg;
+  }
 
   // ---- Gripper pitch (two mirrored MG90S) ----
   float p = (kT ? 1 : 0) - (kG ? 1 : 0);
@@ -279,8 +302,7 @@ void setup() {
   Serial.begin(115200);
   Serial.println();
 
-  const uint8_t motorPins[] = {LEFT_IN1, LEFT_IN2, RIGHT_IN1, RIGHT_IN2,
-                                ARM_L_IN1, ARM_L_IN2, ARM_R_IN1, ARM_R_IN2};
+  const uint8_t motorPins[] = {LEFT_IN1, LEFT_IN2, RIGHT_IN1, RIGHT_IN2};
   for (uint8_t pin : motorPins) {
     ledcAttach(pin, MOTOR_PWM_HZ, MOTOR_PWM_BITS);
     ledcWrite(pin, 0);
@@ -288,6 +310,8 @@ void setup() {
   ledcAttach(PITCH_A_PIN, SERVO_HZ, SERVO_BITS);
   ledcAttach(PITCH_B_PIN, SERVO_HZ, SERVO_BITS);
   ledcAttach(GRIP_PIN,    SERVO_HZ, SERVO_BITS);
+  ledcAttach(ARM_A_PIN,   SERVO_HZ, SERVO_BITS);
+  ledcAttach(ARM_B_PIN,   SERVO_HZ, SERVO_BITS);
   control(0);                              // move servos to their start angles
 
   bool onHome = false;

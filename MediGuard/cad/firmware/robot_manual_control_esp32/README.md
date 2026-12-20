@@ -1,6 +1,8 @@
 # Robot manual control: ESP32 version
 
-`robot_manual_control_esp32.ino` does the same thing as the NodeMCU sketch in `../robot_manual_control/`, which is unchanged. It has the same keys, web page, Wi-Fi network (**RobotControl** / `robot1234`, page at **http://192.168.4.1**), fail-safe and tuning settings. See that folder's README for the controls, power notes and first-run tuning.
+`robot_manual_control_esp32.ino` started as a copy of the NodeMCU sketch in `../robot_manual_control/`. It has the same web page, Wi-Fi network (**RobotControl** / `robot1234`, page at **http://192.168.4.1**), fail-safe and track, pitch and gripper controls.
+
+**Since 2026-12-20 the arm is driven by 2 × MG996R servos through the 2:1 gears** (`cad/arm_servo_gears`), not the N20 lead screws. The NodeMCU sketch still drives the N20s and is unchanged.
 
 ## Wi-Fi: two ways
 
@@ -10,12 +12,27 @@
   - If the robot can't join within 15 s, it falls back to RobotControl.
 - Never put your house Wi-Fi name in `AP_SSID`: that makes the robot create a second network with the same name.
 
-## Arm: two N20 motors, one per driver channel
+## Arm: two MG996R servos, a mirrored pair
 
-- **R / F** move both arm motors up / down together.
-- **U / J** move only the left motor, and **I / K** only the right one. Use them to level the arm if one side gets ahead.
-- If R raises one side but lowers the other, set that side's `INVERT_ARM_L` or `INVERT_ARM_R` to `true`.
-- If the arm keeps tilting while going up, lower the faster side's `ARM_SPEED_L` or `ARM_SPEED_R` a little (e.g. 0.9).
+- **R / F** raise / lower the arm. Both servos move together: servo B is set to the mirror of servo A (180 − angle) plus a trim.
+- **The arm moves half the servo angle** because of the 2:1 gears. All the arm settings are **servo** angles: `ARM_MIN` 20 to `ARM_MAX` 160 is 70° of arm.
+- **Smooth movement:** speed ramps up and down (`ARM_ACCEL`) and slows before each limit, so the 50 cm arm never starts or stops with a jerk. A full sweep takes about 5 s (`ARM_RATE` 30 servo °/s = 15 °/s of arm).
+- **Holding:** with no key held, the servos hold their angle. The arm drops if servo power is lost: the MG996R doesn't hold when unpowered.
+- **I / K trim servo B** up / down live, at 4 °/s. The page shows the value (`trim +2.5`). Copy it into `ARM_B_TRIM` and re-upload so it's kept.
+- If R lowers the arm, set `ARM_INVERT = true`.
+- Pulse range is 500–2500 µs (`ARM_MIN_US`, `ARM_MAX_US`), the usual MG996R range. The MG90S keep 500–2400.
+
+### Setting up the arm servos (do this before fitting the pinions)
+
+At power-on the arm servos jump straight to `ARM_START`, because a hobby servo can't report where it is. So fit the gears with the servos already at that angle:
+
+1. Upload the sketch and power the servos with the pinions **off**. Both servos go to `ARM_START` (20°): servo A to 20°, servo B to 160°.
+2. Rest the arm at its lowest position.
+3. Push each pinion onto its servo spline so it meshes with the arm gear, then screw it down.
+4. Hold R briefly and watch both sides. If one side lags or the arm twists, adjust the trim with I / K until both sides move together and neither servo buzzes when still. Copy the trim value into `ARM_B_TRIM`.
+5. Raise the arm slowly to the top. If it hits anything before the slider stops, lower `ARM_MAX`.
+
+**Watch for:** a servo that buzzes or gets hot when the arm is still means the two sides are fighting (fix the trim) or the arm is too heavy (add the counterbalance rubber band).
 
 What changes on the ESP32:
 - It uses the ESP32's own PWM, so no Servo library is needed.
@@ -30,14 +47,22 @@ Pin numbers are the **GPIO numbers** printed on ESP32 DevKit boards (e.g. "D25" 
 |---|---|
 | 25, 26 | Track driver IN1, IN2 (left track) |
 | 32, 33 | Track driver IN3, IN4 (right track) |
-| 18, 19 | Arm driver IN1, IN2 → **left** N20 (driver OUT1/OUT2) |
-| 27, 13 | Arm driver IN3, IN4 → **right** N20 (driver OUT3/OUT4) |
+| 18 | Arm servo A signal (left MG996R) |
+| 19 | Arm servo B signal (right MG996R, mirrored) |
 | 21 | Pitch servo A signal (left) |
 | 22 | Pitch servo B signal (right, mirrored) |
 | 23 | Gripper servo signal |
-| GND | **Every** ground: both drivers, the 6 V and 9 V supplies, all servos |
+| GND | **Every** ground: the track driver, the battery, the 6 V supply, all servos |
 
-**Power:** power the ESP32 from a power bank through its USB port, and join its GND to the 6 V and 9 V negatives. The servos stay on 6 V.
+Pins 27 and 13 and the second motor driver are no longer used.
+
+## Power
+
+- **Battery:** a 2S lithium pack (7.4 V nominal, 8.4 V full) that can give **10 A or more**. Either 2 × 18650 high-drain cells (e.g. Samsung 25R or Molicel P26A) in a 2S holder with a 2S protection board, or a 2S LiPo of 1500–2200 mAh, 20C or more. Charge it with a proper 2S balance charger.
+- **Tracks:** the track driver runs straight from the battery. A PP3 9 V battery can only give a few hundred mA, which is why the tracks stall when driven from the sketch.
+- **Servos:** all five (2 × MG996R, 3 × MG90S) run from a **6 V regulator rated 5 A or more**, fed from the same battery. An RC "UBEC" (6 V, 5 A or more) is the simplest choice. Two MG996Rs can draw about 5 A together when they stall.
+- **ESP32:** from a separate 5 V regulator (or a power bank on its USB port), so servo current spikes don't reset it.
+- **Join every ground.**
 
 ## Upload
 
@@ -45,4 +70,4 @@ Pin numbers are the **GPIO numbers** printed on ESP32 DevKit boards (e.g. "D25" 
 2. Click **Upload**.
 3. If the upload stalls at "Connecting…", hold the board's **BOOT** button until it starts writing.
 
-The sketch was compiled with esp32 board package 3.3.12: 71% of flash.
+The N20 version was compiled with esp32 board package 3.3.12 (71% of flash). The servo version has only been checked with a host compiler against stub headers, not the real ESP32 toolchain: compile it once in the Arduino IDE before relying on it.
