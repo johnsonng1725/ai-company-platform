@@ -136,10 +136,13 @@ BR_CLR = 0.5                   # window clearance round the body
 ADJ = 3.0                      # height adjustment, +- (slotted tab holes)
 PLATE_T = 5.0
 BR_W = 68.0                    # plate width along x
-FOOT_T, FOOT_L = 4.0, 30.0     # foot on the deck, under the servo body
+FOOT_T, FOOT_L = 5.0, 30.0     # foot on the deck, under the servo body (5 mm: 2.8 mm stays over the angle slot)
 EAR = 10.0                     # foot ears past the plate ends, for the deck screws
 GUSSET_T = 4.0
 WOOD_SCREW_D, WOOD_HEAD_D = 3.4, 6.5
+ANG_W, ANG_T = 15.0, 1.8       # metal angle's deck leg under the pivot (measured by the user, 2026-12-20)
+ANG_CLR = 0.4                  # clearance on the slot's width and depth
+ANG_X = 0.0                    # slot centre along x: straight below the pivot, like the servo shaft
 
 SV_AX_Y = -CD                                          # servo axis height in this frame
 DECK_Y = -PIVOT_H
@@ -180,6 +183,9 @@ def bracket():
             m -= Manifold.cylinder(FOOT_T + 2, WOOD_SCREW_D / 2, -1.0, 32).rotate([-90, 0, 0]).translate([ex, DECK_Y - 1, ez])
             cs = Manifold.cylinder((WOOD_HEAD_D - WOOD_SCREW_D) / 2 + 0.01, WOOD_SCREW_D / 2, WOOD_HEAD_D / 2, 32)
             m -= cs.rotate([-90, 0, 0]).translate([ex, DECK_Y + FOOT_T - (WOOD_HEAD_D - WOOD_SCREW_D) / 2, ez])
+    # slot across the underside for the metal angle's deck leg, running the full depth of the bracket
+    sw, sd = ANG_W + 2 * ANG_CLR, ANG_T + ANG_CLR
+    m -= Manifold.cube([sw, sd + 1, FOOT_L + 2]).translate([ANG_X - sw / 2, DECK_Y - 1, P0 - 1])
     return m
 
 
