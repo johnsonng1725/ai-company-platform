@@ -50,7 +50,7 @@ const char* HOSTNAME = "robot";             // page also at http://robot.local
 
 // ===================== Pins (GPIO numbers, as printed on most ESP32 DevKits) =====================
 // None of these are boot-strapping or flash pins, so nothing needs unplugging to upload.
-// Chassis tracks: driver A, powered from the 9 V supply
+// Chassis tracks: 2 x 12 V XR25-370 on an L298N, powered straight from a 3S (11.1 V) pack
 const uint8_t LEFT_IN1  = 25;
 const uint8_t LEFT_IN2  = 26;
 const uint8_t RIGHT_IN1 = 32;

@@ -58,8 +58,10 @@ Pins 27 and 13 and the second motor driver are no longer used.
 
 ## Power
 
-- **Battery:** a 2S lithium pack (7.4 V nominal, 8.4 V full) that can give **10 A or more**. Either 2 × 18650 high-drain cells (e.g. Samsung 25R or Molicel P26A) in a 2S holder with a 2S protection board, or a 2S LiPo of 1500–2200 mAh, 20C or more. Charge it with a proper 2S balance charger.
+- **Battery:** the track motors are **12 V XR25-370**, so use a **3S lithium pack** (11.1 V nominal, 12.6 V full) that can give **10 A or more**. Either 3 × genuine high-drain 18650 cells (e.g. Samsung 25R/30Q, Molicel P26A, LG HG2) in a 3S holder with a 3S protection board, or a 3S LiPo of 1500–2200 mAh, 20C or more. Charge it with a proper 3S balance charger.
 - **Tracks:** the track driver runs straight from the battery. A PP3 9 V battery can only give a few hundred mA, which is why the tracks stall when driven from the sketch.
+- **Track driver voltage:** at 12.6 V, use an **L298N** (up to 46 V) or a BTS7960/other driver rated above 13 V. The **DRV8833 (10.8 V max) and MX1508 (about 10 V max) are not rated for 3S**. The L298N loses about 2 V, so the motors see about 9–10.5 V: a bit slower than rated, which is fine.
+- **Encoders:** the sketch doesn't use them yet. If you connect them, power the encoders from **3.3 V**, not 5 V, because ESP32 inputs are 3.3 V only.
 - **Servos:** all five (2 × MG996R, 3 × MG90S) run from a **6 V regulator rated 5 A or more**, fed from the same battery. An RC "UBEC" (6 V, 5 A or more) is the simplest choice. Two MG996Rs can draw about 5 A together when they stall.
 - **ESP32:** from a separate 5 V regulator (or a power bank on its USB port), so servo current spikes don't reset it.
 - **Join every ground.**
