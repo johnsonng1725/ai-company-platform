@@ -41,6 +41,15 @@ What changes on the ESP32:
 
 ## Wiring
 
+![](wiring.png)
+
+The diagram shows the **track test setup**: two 6 × AA packs **in series** (≈18 V) feeding one L298N.
+- **Series, not parallel:** parallel packs give only 9 V, about 7 V at the 12 V motors after the L298N's drop.
+- **5V-EN jumper removed:** the L298N's regulator jumper must come off above 12 V. Its logic then takes 5 V from the ESP32's 5V/VIN pin.
+- **Speed slider at 75 % or less:** this keeps the motors near their rated 12 V.
+
+`wiring.svg` is the editable version. Regenerate it with `python3 wiring_diagram.py wiring.svg`.
+
 Pin numbers are the **GPIO numbers** printed on ESP32 DevKit boards (e.g. "D25" or "25").
 
 | ESP32 pin | Goes to |
