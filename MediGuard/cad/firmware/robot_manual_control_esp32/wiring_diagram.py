@@ -83,10 +83,10 @@ for i, ((n, sub), py) in enumerate(zip(servos, pins_y)):
     w([(x + 25, 740), (x + 25, 800)], RED, 2.5); dot(x + 25, 800, RED)
     w([(x + 65, 740), (x + 65, 1000)], BLK, 2.5); dot(x + 65, 1000)
 t(380, 662, "signal (orange/yellow wire) from the ESP32 →", 11, col="#8a7000", halo=True)
-r(30, 760, 200, 80, "#dff0d8", "Servo supply 6 V, ≥ 5 A", "e.g. RC UBEC (NOT the track packs)")
+r(30, 760, 200, 80, "#dff0d8", "Servo pack: 4 × NiMH AA", "4.8 V, rechargeable (NOT alkaline)")
 pin(230, 780, "+", "R"); pin(230, 820, "−", "R")
 w([(230, 780), (260, 780), (260, 800), (790, 800)], RED, 3)
-t(285, 794, "+6 V servo rail (red wires)", 11, col=RED, halo=True)
+t(285, 794, "+4.8 V servo rail (red wires)", 11, col=RED, halo=True)
 w([(230, 820), (270, 820), (270, 1000)], BLK)
 
 # ground bus

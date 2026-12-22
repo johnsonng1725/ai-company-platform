@@ -49,6 +49,8 @@ The diagram shows the **track test setup**: a 6 × AA pack and a 4 × AA pack **
 - **Speed slider:** up to about 90 % is fine.
 - **The 4 × AA pack is part of the track supply here.** It must not also power the servos.
 
+**Servo power (easiest option):** one 4 × NiMH AA pack (4.8 V) for all five servos, with no regulator. NiMH cells hold their voltage under the MG996Rs' current; alkalines don't. Later, a 6 V 5 A UBEC gives about 15 % more torque.
+
 `wiring.svg` is the editable version. Regenerate it with `python3 wiring_diagram.py wiring.svg`.
 
 Pin numbers are the **GPIO numbers** printed on ESP32 DevKit boards (e.g. "D25" or "25").
