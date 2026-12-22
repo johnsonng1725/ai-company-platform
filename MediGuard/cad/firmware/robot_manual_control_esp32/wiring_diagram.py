@@ -20,7 +20,7 @@ def pin(x, y, label, side):
     else: t(x, y - 9, label, 11, "middle")
 
 RED, BLK, ORG, BLU, GRN, PUR, YEL = "#d62728", "#222", "#ff7f0e", "#1f77b4", "#2ca02c", "#9467bd", "#c9a400"
-t(W/2, 26, "MediGuard robot: wiring for the ESP32 sketch (track test with 2 × 6 AA packs on one L298N)", 17, "middle", bold=True)
+t(W/2, 26, "MediGuard robot: wiring for the ESP32 sketch (track test: 6 AA + 4 AA packs in series on one L298N)", 17, "middle", bold=True)
 
 # motors
 r(380, 50, 160, 66, "#e8e8e8", "LEFT track motor", "XR25-370, 12 V")
@@ -32,7 +32,7 @@ r(380, 200, 320, 190, "#c9302c", "", tc="#fff")
 t(540, 235, "L298N", 18, "middle", "#fff", True)
 t(540, 258, "ENA + ENB jumpers: ON", 12, "middle", "#fff")
 t(540, 278, "5V-EN (regulator) jumper: REMOVE", 12, "middle", "#fff", True)
-t(540, 296, "(input is ~18 V, above 12 V)", 11, "middle", "#fff")
+t(540, 296, "(input is ~15–16 V, above 12 V)", 11, "middle", "#fff")
 for x, l in ((410, "OUT1"), (470, "OUT2"), (610, "OUT3"), (670, "OUT4")): pin(x, 200, l, "T")
 for y, l in ((240, "12V / VS"), (290, "GND"), (340, "+5V")): pin(380, y, l, "L")
 for y, l in ((240, "IN1"), (270, "IN2"), (300, "IN3"), (330, "IN4")): pin(700, y, l, "R")
@@ -42,16 +42,16 @@ t(400, 170, "M+", 11, "end"); t(480, 170, "M−", 11); t(600, 170, "M+", 11, "en
 
 # battery packs, in series
 r(30, 200, 170, 75, "#f5e6b8", "Pack A: 6 × AA", "9 V (≈9.6 V fresh)")
-r(30, 330, 170, 75, "#f5e6b8", "Pack B: 6 × AA", "9 V (≈9.6 V fresh)")
+r(30, 330, 170, 75, "#f5e6b8", "Pack B: 4 × AA", "6 V (≈6.4 V fresh)")
 pin(200, 220, "+", "R"); pin(200, 255, "−", "R"); pin(200, 350, "+", "R"); pin(200, 385, "−", "R")
 w([(200, 220), (290, 220), (290, 240), (380, 240)], RED)
-t(250, 213, "≈18 V", 12, "middle", RED, True)
+t(250, 213, "≈15 V", 12, "middle", RED, True)
 w([(200, 255), (240, 255), (240, 350), (200, 350)], ORG)
 t(246, 306, "series", 11, col=ORG); t(246, 320, "link", 11, col=ORG)
 w([(200, 385), (320, 385), (320, 290), (380, 290)], BLK)
 w([(320, 385), (320, 1000)], BLK); dot(320, 385)
 t(30, 430, "Packs in SERIES: A− to B+.", 12, bold=True)
-t(30, 446, "Track speed slider ≤ 75 %", 12)
+t(30, 446, "Track speed slider up to ~90 %", 12)
 t(30, 462, "(the motors are 12 V).", 12)
 
 # ESP32
@@ -97,9 +97,9 @@ t(640, 1022, "COMMON GROUND: track pack B −, L298N GND, servo supply −, ever
 # notes
 notes = ["Notes",
          "• The track packs only power the L298N. Do not feed them to the servos or the ESP32.",
-         "• Two packs in parallel (+ to +, − to −) would give only 9 V, and about 7 V at the motors after the L298N loses ~2 V: slow and weak.",
+         "• 15 V − the L298N's ~2 V drop ≈ 13 V at the motors (about 12 V once alkalines sag under load): right for 12 V motors.",
          "• With the 5V-EN jumper removed, the L298N's logic gets 5 V from the ESP32's 5V/VIN pin (powered by USB).",
-         "• Alkaline AAs sag under load; NiMH AAs (1.2 V each) give ~14.4 V in series. Both are fine for testing; use a 3S Li-ion pack later."]
+         "• Alkaline AAs sag under load; NiMH AAs (1.2 V each) give ~12 V in series (~10 V at the motors). Both are fine for testing; use a 3S Li-ion pack later."]
 for i, s in enumerate(notes): t(30, 1052 + i * 0 if False else 1050 + i * 16 - 60 + 60, s, 12, bold=(i == 0)) if False else None
 y0 = 1046
 for i, s in enumerate(notes): t(30, y0 + i * 0, "", 1)

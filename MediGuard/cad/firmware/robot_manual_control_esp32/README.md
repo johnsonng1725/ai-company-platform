@@ -43,10 +43,11 @@ What changes on the ESP32:
 
 ![](wiring.png)
 
-The diagram shows the **track test setup**: two 6 × AA packs **in series** (≈18 V) feeding one L298N.
-- **Series, not parallel:** parallel packs give only 9 V, about 7 V at the 12 V motors after the L298N's drop.
-- **5V-EN jumper removed:** the L298N's regulator jumper must come off above 12 V. Its logic then takes 5 V from the ESP32's 5V/VIN pin.
-- **Speed slider at 75 % or less:** this keeps the motors near their rated 12 V.
+The diagram shows the **track test setup**: a 6 × AA pack and a 4 × AA pack **in series** (≈15 V) feeding one L298N.
+- **At the motors:** 15 V minus the L298N's ~2 V drop is about 13 V, about 12 V once the alkalines sag. That's right for the 12 V motors.
+- **5V-EN jumper removed:** fresh cells give about 16 V, so the L298N's regulator jumper must come off. Its logic then takes 5 V from the ESP32's 5V/VIN pin.
+- **Speed slider:** up to about 90 % is fine.
+- **The 4 × AA pack is part of the track supply here.** It must not also power the servos.
 
 `wiring.svg` is the editable version. Regenerate it with `python3 wiring_diagram.py wiring.svg`.
 
