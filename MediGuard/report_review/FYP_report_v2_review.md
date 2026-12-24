@@ -125,7 +125,7 @@ Two honest ways to fix it. Choose one (P9):
 |---|---|
 | I1 | The **front gripper** is described three ways: "2-DOF net-safe compliant gripper with PTFE/nylon ski-tips" (Abstract), "lateral rack-and-pinion parallel gripper on a worm-gear pitch shaft" (3.4.1), "rigid geared dual-jaw" (2.2.2). Meanwhile 3.3.1 says rack-and-pinion is **bad** at small scale. Pick one and say why the two scales differ. |
 | I2 | 3.4.3 counts "8 to 9 actuated joints" but also lists "1 tray dump pivot". The tray dumping by gravity chute (3.4.1) doesn't need its own actuator. Clarify. |
-| I3 | "Maker ESP32" vs "30-pin ESP32 expansion board with AMS1117-5.0". The Cytron Maker ESP32 is not a 30-pin expansion board. Name the exact board. |
+| I3 | ~~"Maker ESP32" vs "30-pin ESP32 expansion board"~~ **Withdrawn:** the Cytron order shows the board is the "Maker ESP32 with Expansion Board" (CK-MAKER-ESP32-BASE), i.e. the same 30-pin board with the AMS1117 regulator. No inconsistency. |
 | I4 | Objective 1 says "transferring into an onboard storage bin", but no bin/hopper is described for v3 in 3.3. |
 | I5 | 3.6 step 2 uses a **multimeter** to catch ±0.2 V sag and brownouts. A multimeter is far too slow to see a 1–10 ms dip. Instead, log `esp_reset_reason()` over Serial and count brownout resets, or use an oscilloscope if the lab has one. |
 | I6 | The ToC lists page numbers but there is **no List of Figures, no List of Abbreviations/Symbols**, and the report uses about 40 acronyms and 30 symbols. |
