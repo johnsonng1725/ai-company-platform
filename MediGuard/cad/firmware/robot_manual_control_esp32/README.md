@@ -53,6 +53,12 @@ The diagram shows the **track test setup**: a 6 × AA pack and a 4 × AA pack **
 
 `wiring.svg` is the editable version. Regenerate it with `python3 wiring_diagram.py wiring.svg`.
 
+### Final power: self-built 3S Li-ion pack
+
+![](wiring_3s.png)
+
+Pack (3 × INR18650-35V + HX-3S-25A BMS) → XT60 + 10 A fuse → L298N direct, XL4016 at 6.0 V for the servos, LM2596 at 5.0 V for the ESP32 and the L298N logic. Charge with a 12.6 V 1 A CC/CV charger. Regenerate with `python3 wiring_diagram_3s.py wiring_3s.svg`.
+
 Pin numbers are the **GPIO numbers** printed on ESP32 DevKit boards (e.g. "D25" or "25").
 
 | ESP32 pin | Goes to |
