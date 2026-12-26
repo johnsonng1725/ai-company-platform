@@ -121,7 +121,7 @@ void servoWrite(uint8_t pin, int deg) { servoWriteUs(pin, deg, SERVO_MIN_US, SER
 WebServer server(80);
 
 bool kW, kS, kA, kD, kR, kF, kT, kG, kQ, kE, kI, kK;
-float speedPct = 70;               // track speed slider, 0..100
+float speedPct = 100;              // track speed slider, 0..100 (default: full power)
 uint32_t lastCmdMs = 0, lastCtrlMs = 0;
 
 float leftCmd = 0, rightCmd = 0;   // ramped track outputs, -1..1
@@ -145,7 +145,7 @@ button.on{background:#e0a030;color:#111}.lbl{font-size:12px;color:#aaa;margin-bo
 </style></head><body>
 <h1>Robot manual control</h1>
 <div>Keys: <b>WASD</b> tracks &middot; <b>R/F</b> arm &middot; <b>I/K</b> arm trim &middot; <b>T/G</b> pitch &middot; <b>Q/E</b> open/close &middot; <b>Space</b> stop</div>
-<div style="margin-top:6px">Track speed <input id=sp type=range min=20 max=100 value=70> <span id=spv>70</span>%</div>
+<div style="margin-top:6px">Track speed <input id=sp type=range min=20 max=100 value=100> <span id=spv>100</span>%</div>
 <div class=pads>
  <div><div class=lbl>Tracks</div><div class=pad>
   <span></span><button data-k=w>W</button><span></span>
