@@ -65,6 +65,12 @@ Power wiring only (pack, BMS, fuse, lever connectors, the XL4016 6.0 V servo rai
 
 Regenerate with `python3 power_diagram_3s.py power_3s.svg`, then render the SVG to PNG.
 
+Servo pins (signal GPIO, 6.0 V rail, common ground):
+
+![](servo_pins.png)
+
+Regenerate with `python3 servo_pins_diagram.py servo_pins.svg`, then render the SVG to PNG.
+
 Pin numbers are the **GPIO numbers** printed on ESP32 DevKit boards (e.g. "D25" or "25").
 
 | ESP32 pin | Goes to |
