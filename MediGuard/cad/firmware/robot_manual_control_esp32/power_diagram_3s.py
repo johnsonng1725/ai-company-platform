@@ -45,16 +45,16 @@ wire([(435, 118), (440, 118), (440, 225)], RED, 3)                            # 
 txt(168, 205, "balance wires", 10, col="#8a7000")
 pin(450, 275, None); txt(456, 292, "P−", 11, halo=False)
 
-# ---------------- fuse, XT60, buses
+# ---------------- fuse, lever connectors, buses
 wire([(440, 118), (500, 118), (500, 150)], RED, 3.5); dot(440, 118, RED)
 txt(505, 110, "pack + (B+ = P+)", 11, col=RED)
 box(472, 150, 56, 60, "#eeeeee", "10 A", ("fuse",), size=12)
-box(455, 300, 150, 52, "#eeeeee", "XT60", ("main disconnect",), size=13)
+box(440, 300, 180, 52, "#eeeeee", "2 × lever connectors", ("open the + one to switch off",), size=12.5)
 pin(500, 300, None); pin(560, 300, None); txt(488, 296, "+", 14, "end", RED, True, False); txt(572, 296, "−", 14, "start", BLK, True, False)
 wire([(500, 210), (500, 300)], RED, 3.5)
 wire([(450, 275), (560, 275), (560, 300)], BLK, 3.5)
 txt(250, 316, "P− = pack negative, switched by the BMS", 11, "middle")
-PX, GX = 520, 575            # + bus and ground bus, running down past the XT60
+PX, GX = 520, 575            # + bus and ground bus, running down past the lever connectors
 wire([(500, 352), (500, 372), (PX, 372), (PX, 900)], RED, 4)
 wire([(560, 352), (560, 372), (GX, 372), (GX, 930)], BLK, 4)
 txt(PX - 6, 420, "+ bus 9–12.6 V", 11, "end", RED); txt(PX - 6, 434, "18 AWG", 11, "end", RED)

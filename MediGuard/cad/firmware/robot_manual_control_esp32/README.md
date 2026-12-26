@@ -57,9 +57,9 @@ The diagram shows the **track test setup**: a 6 × AA pack and a 4 × AA pack **
 
 ![](wiring_3s.png)
 
-Pack (3 × INR18650-35V + HX-3S-25A BMS) → XT60 + 10 A fuse → L298N direct, XL4016 at 6.0 V for the servos, LM2596 at 5.0 V for the ESP32 and the L298N logic. Charge with a 12.6 V 1 A CC/CV charger. Regenerate with `python3 wiring_diagram_3s.py wiring_3s.svg`.
+Pack (3 × INR18650-35V + HX-3S-25A BMS) → 10 A fuse → lever connectors (no plug-in connector) → L298N direct, XL4016 at 6.0 V for the servos, LM2596 at 5.0 V for the ESP32 and the L298N logic. Charge with a 12.6 V 1 A CC/CV charger. Regenerate with `python3 wiring_diagram_3s.py wiring_3s.svg`.
 
-Power wiring only (pack, BMS, fuse, XT60, the XL4016 6.0 V servo rail and the LM2596 5.0 V logic rail, with each actuator's supply):
+Power wiring only (pack, BMS, fuse, lever connectors, the XL4016 6.0 V servo rail and the LM2596 5.0 V logic rail, with each actuator's supply):
 
 ![](power_3s.png)
 

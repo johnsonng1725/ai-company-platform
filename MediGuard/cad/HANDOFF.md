@@ -84,7 +84,7 @@ See `firmware/robot_manual_control_esp32/wiring.png` (editable `wiring.svg`, gen
 - Charger: a **12.6 V 2 A Li-ion charger** (2-wire, CC/CV) into a DC-022B socket (+ to pack +, − to P−). No balance plug or LiPo charger needed: the BMS balances.
 
 **Distribution, same for both options:**
-- Pack → **10 A blade fuse** → (switch, or just unplug the XT60) → split three ways:
+- Pack → **10 A blade fuse** → (no connector: lever connectors such as Wago 221; open the + one to switch off) → split three ways:
   - **L298N** (tracks).
   - **XL4016 set to 6.0 V** → servo rail, with a 1000 µF 16 V capacitor.
   - **LM2596 set to 5.0 V** → ESP32 5V/VIN, ESP32-CAM and L298N +5V.
