@@ -24,9 +24,11 @@
 
 ### Setting up the arm servos (do this before fitting the pinions)
 
-At power-on the arm servos jump straight to `ARM_START`, because a hobby servo can't report where it is. So fit the gears with the servos already at that angle:
+At power-on the arm servos get **no pulses** (0 % PWM duty): they stay limp and draw almost no current, so the two MG996R can't drag the supply down and reset the ESP32. They switch on the first time you press **R** or **F**, and then go straight to `ARM_START`, because a hobby servo can't report where it is. Keep the arm resting at its lowest point so that first move is small. To hold the arm from power-on instead, set `ARM_HOLD_AT_START = true`.
 
-1. Upload the sketch and power the servos with the pinions **off**. Both servos go to `ARM_START` (20°): servo A to 20°, servo B to 160°.
+Fit the gears with the servos already at `ARM_START`:
+
+1. Upload the sketch and power the servos with the pinions **off**. Press **F** once: both servos go to `ARM_START` (20°): servo A to 20°, servo B to 160°.
 2. Rest the arm at its lowest position.
 3. Push each pinion onto its servo spline so it meshes with the arm gear, then screw it down.
 4. Hold R briefly and watch both sides. If one side lags or the arm twists, adjust the trim with I / K until both sides move together and neither servo buzzes when still. Copy the trim value into `ARM_B_TRIM`.

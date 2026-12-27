@@ -28,8 +28,9 @@
 
   Arm: each MG996R drives a 20-tooth gear that turns the arm's 40-tooth gear, so
   the arm moves HALF the servo angle. All arm angles below are SERVO angles.
-  At power-on the arm servos jump straight to ARM_START: fit the gears with the arm
-  resting at its lowest point and the servos at ARM_START (see the README).
+  At power-on the arm servos get no pulses (limp) until R or F is first pressed; then
+  they go to ARM_START. Fit the gears with the arm resting at its lowest point and the
+  servos at ARM_START (see the README).
 */
 
 #include <WiFi.h>
@@ -78,10 +79,14 @@ const float ARM_START    = 20;     // power-on angle = arm resting at its lowest
 const float ARM_MIN      = 20;     // lowest the arm may go
 const float ARM_MAX      = 160;    // highest. Raise slowly while testing; stop before anything hits.
 const float ARM_RATE     = 30;     // servo degrees per second at full speed (= 15 deg/s of arm)
-const float ARM_ACCEL    = 60;     // servo degrees per second^2: eases in and out, so the 50 cm arm doesn't jerk
+const float ARM_ACCEL    = 60;     // servo degrees per second^2: eases in and out, so the 30 cm arm doesn't jerk
 const float ARM_B_TRIM   = 0;      // degrees added to servo B; tune live with I/K, then copy here
 const float TRIM_RATE    = 4;      // I/K trim speed, degrees per second
 const bool  ARM_INVERT   = false;  // flip if R lowers the arm
+// Soft start: at power-on the two MG996R get NO pulses (0% PWM duty), so they stay limp
+// and draw almost no current. They switch on the first time R or F is pressed.
+// Set to true to hold the arm at ARM_START from power-on instead.
+const bool  ARM_HOLD_AT_START = false;
 
 // Pitch: angle of servo A. Servo B gets the mirror (180 - angle) + its trim.
 const float PITCH_START  = 90;
@@ -127,6 +132,7 @@ uint32_t lastCmdMs = 0, lastCtrlMs = 0;
 float leftCmd = 0, rightCmd = 0;   // ramped track outputs, -1..1
 float armDeg = ARM_START, armVel = 0, armTrim = ARM_B_TRIM;   // servo A angle, its speed, servo B trim
 float armWrittenA = -1, armWrittenB = -1;
+bool  armActive = ARM_HOLD_AT_START;   // false = arm servos get no pulses yet
 float pitchDeg = PITCH_START, gripDeg = GRIP_START;
 int   pitchWritten = -1, gripWritten = -1;
 
@@ -271,7 +277,8 @@ void control(float dt) {
   armTrim += ((kI ? 1 : 0) - (kK ? 1 : 0)) * TRIM_RATE * dt;
   armTrim = constrain(armTrim, -20.0f, 20.0f);
   float bDeg = 180 - armDeg + armTrim;
-  if (fabsf(armDeg - armWrittenA) >= 0.1f || fabsf(bDeg - armWrittenB) >= 0.1f) {
+  if (!armActive && (kR || kF)) armActive = true;           // first R/F press wakes the arm servos
+  if (armActive && (fabsf(armDeg - armWrittenA) >= 0.1f || fabsf(bDeg - armWrittenB) >= 0.1f)) {
     servoWriteUs(ARM_A_PIN, armDeg, ARM_MIN_US, ARM_MAX_US);
     servoWriteUs(ARM_B_PIN, bDeg,   ARM_MIN_US, ARM_MAX_US);
     armWrittenA = armDeg; armWrittenB = bDeg;
@@ -312,7 +319,7 @@ void setup() {
   ledcAttach(GRIP_PIN,    SERVO_HZ, SERVO_BITS);
   ledcAttach(ARM_A_PIN,   SERVO_HZ, SERVO_BITS);
   ledcAttach(ARM_B_PIN,   SERVO_HZ, SERVO_BITS);
-  control(0);                              // move servos to their start angles
+  control(0);                              // move servos to their start angles (arm: only if ARM_HOLD_AT_START)
 
   bool onHome = false;
   if (strlen(HOME_SSID) > 0) {
