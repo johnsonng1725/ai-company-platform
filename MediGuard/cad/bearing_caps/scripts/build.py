@@ -67,10 +67,12 @@ def cone_y(r0, r1, y0, y1, seg=SEG):
         y0, y1, r0, r1 = y1, y0, r1, r0
     return Manifold.cylinder(y1 - y0, r0, r1, seg).rotate([-90, 0, 0]).translate([0, y0, AX_Z])
 
-def cap_B():
-    """Yellow: head inside the L, one solid pin through the L hinge and the bearing."""
-    c = cyl_y(HEAD_B_D / 2, *Y_HEAD_B) + cyl_y(PIN_D / 2, Y_HEAD_B[0] + 0.01, Y_TIP_B + CHAMFER)
-    c += cone_y(PIN_D / 2, PIN_D / 2 - CHAMFER, Y_TIP_B + CHAMFER, Y_TIP_B)
+def cap_B(overall=None):
+    """Yellow: head inside the L, one solid pin through the L hinge and the bearing.
+    overall: optional total length (head + pin) in mm, for a shorter version; default = the PIN_CUT setting."""
+    tip = Y_TIP_B if overall is None else Y_HEAD_B[1] - overall
+    c = cyl_y(HEAD_B_D / 2, *Y_HEAD_B) + cyl_y(PIN_D / 2, Y_HEAD_B[0] + 0.01, tip + CHAMFER)
+    c += cone_y(PIN_D / 2, PIN_D / 2 - CHAMFER, tip + CHAMFER, tip)
     return c
 
 def cap_A(cup_end=CUP_END, sloped=True):
