@@ -9,8 +9,8 @@ try:  # older manifold3d only; revolve() below gets the segment count directly
 except ImportError:
     pass
 
-HEAD_D, HEAD_T = 35.0, 2.7    # cap: 35 mm across, 2.7 mm thick (both asked for)
-PIN_D, PIN_L   = 5.0, 12.3    # pin: 5 mm across; 12.3 mm long so the part is 15 mm overall (asked for)
+HEAD_D, HEAD_T = 35.0, 3.0    # cap: 35 mm across (asked for), 3 mm thick like the yellow pin's head
+PIN_D, PIN_L   = 5.0, 8.0     # pin: 5 mm across; 8 mm long so the part is 11 mm overall (asked for)
 ROOT_R   = 1.0                # 45° cone where the pin meets the head (stops it snapping off)
 TIP_CH   = 0.5                # chamfer on the pin tip (lead-in)
 FOOT_CH  = 0.4                # chamfer on the head's bed edge (no elephant foot)
