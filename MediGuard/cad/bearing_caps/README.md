@@ -10,7 +10,7 @@ Two printed caps join through the middle of an 8 × 24 × 8 mm bearing (628ZZ) a
 - **Cap B (yellow):**
   - Its head is 14 mm across and sits on the inside of the L hinge, on your board.
   - The pin leaves 9 mm between the head and the bearing for the L hinge + board (`STACK_T`).
-  - **18 mm overall** (head 3 + pin 15). The tip was cut 5 mm shorter on request (`PIN_CUT`). With 9 mm of L hinge + board, it ends about 2 mm inside the bearing.
+  - **15 mm overall** (head 2.7 + pin 12.3), on request. The tip is 7.7 mm shorter than the full-length pin (`PIN_CUT`). With 9 mm of L hinge + board, it goes 3.3 mm into the 8 mm bearing and stops 4.7 mm short of its free face.
   - One solid 7.95 mm pin goes through the L hinge hole and the **whole** bearing, and sticks out 3 mm past the bearing's free face.
 - **Cap A (orange):** a hollow cap, like a hat, that presses over that 3 mm of pin. **No screw:** it stays on by friction.
   - Its brim is 25 mm across and **covers the whole bearing face** (24 mm).
@@ -35,7 +35,7 @@ Two printed caps join through the middle of an 8 × 24 × 8 mm bearing (628ZZ) a
 | File | Print | With your OrcaSlicer profile |
 |---|---|---|
 | `01_cap_A_hat.stl` | Closed end on the bed, opening upward. The 45° slope holds the brim up, so no supports. | 1.3 g · 4 min |
-| `02_cap_B_pin_through-L-and-bearing.stl` | Head on the bed, pin up (prints round) | 0.9 g · 7 min |
+| `02_cap_B_pin_through-L-and-bearing.stl` | Head on the bed, pin up (prints round). 15 mm tall. | about 0.8 g |
 
 For the pin, 4 walls or 100 % infill makes it stronger, at almost no extra filament.
 
@@ -77,7 +77,7 @@ The settings you're most likely to change are at the top of `scripts/build.py`:
 - `COVER_D`, `STANDOFF`: brim diameter, and its gap from the bearing.
 - `CUP_GAP`: gap between the pin end and the inside of the cap.
 - `HEAD_B_D`: cap B's head size.
-- `PIN_CUT`: how much shorter the yellow pin tip is made (5 mm gives 18 mm overall).
+- `PIN_CUT`: how much shorter the yellow pin tip is made (7.7 mm gives 15 mm overall with the 2.7 mm head).
 - `STACK_T`: thickness of the L hinge + board, from under the yellow head to the bearing.
 - `BRG_W`: bearing width.
 

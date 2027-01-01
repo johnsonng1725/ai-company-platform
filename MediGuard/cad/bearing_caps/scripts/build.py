@@ -32,9 +32,9 @@ BRG_IN_RACE = 12.0                  # inner ring outer diameter: heads stay insi
 
 # ------------------------------------------------------------------ caps
 PIN_D = 7.95                        # in the 8 mm bore and the L hinge hole (sand to a slip fit)
-HEAD_B_D, HEAD_B_T = 14.0, 3.0      # yellow head, inside the L: on the leg's inner face
+HEAD_B_D, HEAD_B_T = 14.0, 2.7      # yellow head, inside the L: on the leg's inner face (2.7 mm thick, asked for)
 PIN_OUT = 3.0                       # where the orange cap is drawn: 3 mm past the bearing's free face
-PIN_CUT = 5.0                       # yellow pin made this much shorter at its tip (18 mm overall, asked for)
+PIN_CUT = 7.7                       # yellow pin made this much shorter at its tip (15 mm overall: head 2.7 + pin 12.3, asked for)
 CUP_OD = 11.5                       # orange cap: rim on the inner ring only
 CUP_ID = 8.05                       # 0.1 over the pin: printed holes shrink about 0.15, so this ends up a light press fit
 CUP_GAP = 0.4                       # pin end to the inside of the cap, so the rim seats on the inner ring
