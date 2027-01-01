@@ -37,6 +37,7 @@ Two printed caps join through the middle of an 8 × 24 × 8 mm bearing (628ZZ) a
 | `01_cap_A_hat.stl` | Closed end on the bed, opening upward. The 45° slope holds the brim up, so no supports. | 1.3 g · 4 min |
 | `02_cap_B_pin_through-L-and-bearing.stl` | Head on the bed, pin up (prints round). 15 mm tall. | about 0.8 g |
 | `02b_cap_B_pin_10mm_overall.stl` | Short version of cap B: head Ø14 × 2.7 + pin Ø7.95 × 7.3 = **10 mm overall**. Head on the bed, pin up. With 9 mm of L hinge + board the pin does **not** reach the bearing (it stops 1.7 mm short), so use it only where the stack under the head is 7 mm or less. | about 0.6 g |
+| `02c_cap_B_pin_20mm_overall.stl` | Long version of cap B: head Ø14 × 2.7 + pin Ø7.95 × 17.3 = **20 mm overall**. Head on the bed, pin up. With 9 mm of L hinge + board the pin goes **through the whole bearing** and sticks out only 0.3 mm, too little for cap A to grip (it needs about 3 mm, i.e. 23 mm overall). | about 1.1 g |
 
 For the pin, 4 walls or 100 % infill makes it stronger, at almost no extra filament.
 

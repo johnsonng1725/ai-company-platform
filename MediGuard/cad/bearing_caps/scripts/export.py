@@ -22,6 +22,7 @@ PRINT = {
     "01_cap_A_hat": cap_A().rotate([90, 0, 0]),                  # closed end on the bed, opening upward
     "02_cap_B_pin_through-L-and-bearing": cap_B().rotate([-90, 0, 0]),   # head on the bed, pin up (prints round)
     "02b_cap_B_pin_10mm_overall": cap_B(overall=10.0).rotate([-90, 0, 0]),  # short version: head 2.7 + pin 7.3 (asked for)
+    "02c_cap_B_pin_20mm_overall": cap_B(overall=20.0).rotate([-90, 0, 0]),  # long version: head 2.7 + pin 17.3 (asked for)
     "03_cap_A_hat_MG996R_horn": cap_A_horn().rotate([90, 0, 0]),         # horn-slot face on the bed, opening up (slot roof = 12.5 mm bridge)
 }
 for name, m in PRINT.items():
